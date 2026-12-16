@@ -86,13 +86,5 @@ void Promise.all([initI18n(), loadAntdLocale(bootInChinese)])
 // beforeinstallprompt is already captured synchronously by ./pwa-prompt above.
 // The desktop shell serves its own packaged Dashboard and must never register a
 // Service Worker that could cache a stale frontend independently of the shell.
-if (typeof window !== "undefined" && !window.octopDesktop) {
-  const startSW = () => {
-    void import("./sw-register").then(({ registerSW }) => registerSW());
-  };
-  if (document.readyState === "complete") {
-    window.setTimeout(startSW, 0);
-  } else {
-    window.addEventListener("load", startSW, { once: true });
-  }
-}
+// Octop Lite: 主题形态不注册 Service Worker（见 vite.config.ts 说明），
+// 避免缓存旧壳遮蔽主题切换。

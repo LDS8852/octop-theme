@@ -1,0 +1,63 @@
+import { describe, expect, it } from "vitest";
+import {
+  filterByTitle,
+  mergeCrossExpertSessions,
+  type CrossExpertSession,
+} from "./crossExpertSessions";
+import type { Session } from "../pages/Chat/hooks/useSessions";
+
+function entry(
+  id: string,
+  name: string,
+  agentName: string,
+  updatedAt: string | null,
+  pinned = false,
+): CrossExpertSession {
+  const session = {
+    id,
+    name,
+    threadId: id,
+    updatedAt,
+    channelType: "dashboard",
+    pinned,
+  } as Session;
+  return { session, agentId: agentName, agentName };
+}
+
+describe("mergeCrossExpertSessions", () => {
+  it("置顶优先，其次按最近活跃跨专家混合排序", () => {
+    const merged = mergeCrossExpertSessions([
+      entry("1", "旧会话", "专家A", "2026-12-10T10:00:00Z"),
+      entry("2", "新会话", "专家B", "2026-12-16T10:00:00Z"),
+      entry("3", "置顶旧会话", "专家A", "2026-12-01T10:00:00Z", true),
+    ]);
+    expect(merged.map((e) => e.session.id)).toEqual(["3", "2", "1"]);
+  });
+
+  it("无更新时间的会话排最后", () => {
+    const merged = mergeCrossExpertSessions([
+      entry("1", "空会话", "专家A", null),
+      entry("2", "有时间", "专家A", "2026-12-16T10:00:00Z"),
+    ]);
+    expect(merged.map((e) => e.session.id)).toEqual(["2", "1"]);
+  });
+});
+
+describe("filterByTitle", () => {
+  const entries = [
+    entry("1", "Magpie 限流分析", "NAS 运维", "2026-12-16T10:00:00Z"),
+    entry("2", "周报润色", "文字工匠", "2026-12-16T09:00:00Z"),
+  ];
+
+  it("按标题匹配（大小写不敏感）", () => {
+    expect(filterByTitle(entries, "magpie")).toHaveLength(1);
+  });
+
+  it("按专家名匹配", () => {
+    expect(filterByTitle(entries, "文字")).toHaveLength(1);
+  });
+
+  it("空查询返回全部", () => {
+    expect(filterByTitle(entries, "  ")).toHaveLength(2);
+  });
+});

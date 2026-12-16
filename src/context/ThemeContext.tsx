@@ -16,7 +16,7 @@ import {
   type ThemePreference,
 } from "../styles/appearanceStorage";
 import {
-  DEFAULT_PALETTE,
+  DEFAULT_APPEARANCE_PALETTE,
   customPaletteCssVars,
   normalizeHexColor,
   type ThemePalette,
@@ -55,7 +55,7 @@ const ThemeContext = createContext<ThemeContextValue>({
   mode: "light",
   preference: "system",
   setPreference: () => {},
-  palette: DEFAULT_PALETTE,
+  palette: DEFAULT_APPEARANCE_PALETTE,
   setPalette: () => {},
   customColor: "",
   setCustomColor: () => {},

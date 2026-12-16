@@ -35,6 +35,9 @@ import "./styles/form-override.css";
 import "./styles/spin-override.css";
 
 const MainLayout = lazy(() => import("./layouts/MainLayout"));
+const TitleSearchPalette = lazy(
+  () => import("./lite/TitleSearchPalette"),
+);
 const LoginPage = lazy(() => import("./pages/Login"));
 const OidcComplete = lazy(() => import("./pages/Login/OidcComplete"));
 const SetupPage = lazy(() => import("./pages/Setup"));
@@ -255,6 +258,10 @@ function ThemedApp() {
                       <LayoutModeProvider>
                         <VoiceOutputProvider>
                           <MainLayout />
+                          {/* Octop Lite: Ctrl+K 标题搜索 */}
+                          <Suspense fallback={null}>
+                            <TitleSearchPalette />
+                          </Suspense>
                         </VoiceOutputProvider>
                       </LayoutModeProvider>
                     </AgentProvider>

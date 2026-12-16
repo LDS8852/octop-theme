@@ -1,6 +1,6 @@
 import {
+  DEFAULT_APPEARANCE_PALETTE,
   DEFAULT_CUSTOM_COLOR,
-  DEFAULT_PALETTE,
   LEGACY_PALETTE_STORAGE_KEY,
   THEME_STORAGE_KEY,
   VALID_PALETTES,
@@ -48,7 +48,7 @@ function resolvePalette(value: unknown): ThemePalette | null {
 
 function readLegacyPalette(): ThemePalette {
   const stored = localStorage.getItem(LEGACY_PALETTE_STORAGE_KEY);
-  return resolvePalette(stored) ?? DEFAULT_PALETTE;
+  return resolvePalette(stored) ?? DEFAULT_APPEARANCE_PALETTE;
 }
 
 /**
@@ -109,7 +109,7 @@ function parseUserAppearance(raw: string): StoredAppearance {
       const obj = parsed as Record<string, unknown>;
       return {
         preference: isPreference(obj.preference) ? obj.preference : "system",
-        palette: resolvePalette(obj.palette) ?? DEFAULT_PALETTE,
+        palette: resolvePalette(obj.palette) ?? DEFAULT_APPEARANCE_PALETTE,
         customColor:
           normalizeHexColor(obj.customColor as string) ?? DEFAULT_CUSTOM_COLOR,
       };
@@ -123,7 +123,7 @@ function parseUserAppearance(raw: string): StoredAppearance {
 export function defaultAppearance(): StoredAppearance {
   return {
     preference: "system",
-    palette: DEFAULT_PALETTE,
+    palette: DEFAULT_APPEARANCE_PALETTE,
     customColor: DEFAULT_CUSTOM_COLOR,
   };
 }

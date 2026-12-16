@@ -1,4 +1,6 @@
-import channelCatalog from "../../../../../../src/octop/infra/gateway/channels/catalog.json";
+// Octop Lite: 上游从仓库后端目录导入 catalog.json，fork 内改为本地副本
+// （上游升级合并时需同步刷新 channel-catalog.json）。
+import channelCatalog from "./channel-catalog.json";
 import qqIcon from "../../../../assets/channels/qq.svg";
 import discordIcon from "../../../../assets/channels/discord.svg";
 import dingtalkIcon from "../../../../assets/channels/dingtalk.svg";

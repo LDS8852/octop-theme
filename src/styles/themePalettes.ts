@@ -1,6 +1,7 @@
 /** Brand palettes — orthogonal to light/dark mode (`data-theme`). */
 
 export type ThemePalette =
+  | "lite"
   | "rose"
   | "crimson"
   | "tech"
@@ -12,6 +13,7 @@ export type ThemePalette =
   | "custom";
 
 export const VALID_PALETTES: ThemePalette[] = [
+  "lite",
   "rose",
   "crimson",
   "tech",
@@ -26,6 +28,8 @@ export const VALID_PALETTES: ThemePalette[] = [
 export const CURATED_PALETTES: ThemePalette[] = [...VALID_PALETTES];
 
 export const DEFAULT_PALETTE: ThemePalette = "rose";
+/** Octop Lite: 界面默认配色（暖纸色 + 青绿），与专家头像默认色解耦。 */
+export const DEFAULT_APPEARANCE_PALETTE: ThemePalette = "lite";
 export const DEFAULT_CUSTOM_COLOR = "#4B74FA";
 
 /** True when the value is one of the curated palette keys (not "custom"/hex). */
@@ -44,6 +48,7 @@ export const PALETTE_STORAGE_KEY = LEGACY_PALETTE_STORAGE_KEY;
 
 /** Swatch color shown in the palette picker (light brand). */
 export const PALETTE_SWATCH: Record<ThemePalette, string> = {
+  lite: "#0F766E",
   rose: "#000000",
   crimson: "#E85D75",
   tech: "#4B74FA",
@@ -168,6 +173,30 @@ export const ANTD_BRAND_TOKENS: Record<
       colorPrimaryTextHover: "#A5B4FC",
       colorPrimaryTextActive: "#6366F1",
       colorLink: "#818CF8",
+    },
+  },
+  lite: {
+    light: {
+      colorPrimary: "#0F766E",
+      colorPrimaryHover: "#115E59",
+      colorPrimaryActive: "#134E4A",
+      colorLink: "#0F766E",
+      colorPrimaryBg: "rgba(15, 118, 110, 0.08)",
+      colorPrimaryBgHover: "rgba(15, 118, 110, 0.14)",
+      colorPrimaryBorder: "rgba(15, 118, 110, 0.3)",
+    },
+    dark: {
+      colorPrimary: "#0F766E",
+      colorPrimaryBg: "rgba(13, 148, 136, 0.14)",
+      colorPrimaryBgHover: "rgba(13, 148, 136, 0.2)",
+      colorPrimaryBorder: "rgba(13, 148, 136, 0.3)",
+      colorPrimaryBorderHover: "rgba(13, 148, 136, 0.4)",
+      colorPrimaryHover: "#115E59",
+      colorPrimaryActive: "#134E4A",
+      colorPrimaryText: "#2DD4BF",
+      colorPrimaryTextHover: "#5EEAD4",
+      colorPrimaryTextActive: "#0D9488",
+      colorLink: "#2DD4BF",
     },
   },
   teal: {

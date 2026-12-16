@@ -42,6 +42,7 @@ export default defineConfig(({ mode }) => {
   // BUILD_FAST=1：本地看效果专用。跳过压缩与 PWA 预缓存，并放开 Rollup 并发，
   // 产物功能一致、体积更大，只用于 dev/8088 预览，发布前请跑标准 build。
   const fast = process.env.BUILD_FAST === "1";
+  void fast; // Octop Lite: PWA 已禁用，fast 仅保留语义
   // Dev server defaults to Vite's :5173. Override with VITE_DEV_PORT (e.g. 80
   // for LAN / same-origin setups). Must stay in sync with server.hmr.clientPort.
   const devServerPort = Number(process.env.VITE_DEV_PORT || 5173);
@@ -71,7 +72,7 @@ export default defineConfig(({ mode }) => {
   return {
     base: viteBase,
     build: {
-      outDir: path.resolve(__dirname, "../src/octop/dashboard"),
+      outDir: path.resolve(__dirname, "dist"), // Octop Lite: 主题产物目录
       emptyOutDir: true,
       chunkSizeWarningLimit: 1600,
       // Limit Rollup worker concurrency to prevent OOM on memory-constrained hosts.
@@ -166,8 +167,10 @@ export default defineConfig(({ mode }) => {
       react(),
       svgr(),
       VitePWA({
-        // fast 模式不生成 Service Worker，省掉 workbox 扫描与打包。
-        disable: fast,
+        // Octop Lite: 主题形态禁用 Service Worker。官方主题文档警告 SW
+        // 会缓存旧 index.html 遮蔽主题切换；主题不带 sw.js 时服务端会
+        // 下发清理型 worker。代价：Web Push 通知不可用。
+        disable: true,
         // prompt: new SW stays in waiting until the user accepts via
         // PwaUpdatePrompt → applyUpdate() → SKIP_WAITING. Avoid autoUpdate
         // skipWaiting + page reload loops (especially Safari/WebKit).

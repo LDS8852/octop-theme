@@ -58,6 +58,7 @@ import {
   matchesNavQuery,
 } from "../utils/navSessionSearch";
 import { sortExpertsByPin } from "../utils/pinnedExpertsPrefs";
+import RecentSessionsSection from "../../../lite/RecentSessionsSection";
 import {
   initialChatNavScope,
   matchesChatNavScope,
@@ -944,6 +945,15 @@ export default function SessionList({
         <ExpertSortMenu mode={sortMode} onChange={setSortMode} />
       </div>
       <ChatNavDrawerHost scope={navCreate.scope} onClose={navCreate.close} />
+
+      {/* Octop Lite: 跨专家最近会话 */}
+      {!searching ? (
+        <RecentSessionsSection
+          agents={agents}
+          activeId={activeId}
+          onSelect={onSelect}
+        />
+      ) : null}
 
       <div className={styles.sessionItems}>
         {listedAgents.length === 0 &&

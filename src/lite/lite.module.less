@@ -1,0 +1,202 @@
+/* Octop Lite 增强组件样式：全部走官方 --fn-* 变量，深浅色自动跟随 */
+
+.recentSection {
+  margin: 4px 8px 10px;
+  border: 1px solid var(--fn-border, rgba(0, 0, 0, 0.08));
+  border-radius: 12px;
+  background: var(--fn-bg-container);
+  overflow: hidden;
+}
+
+.recentHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fn-text-primary);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.recentHead .chev {
+  margin-left: auto;
+  color: var(--fn-text-tertiary);
+  transition: transform 0.15s;
+}
+
+.recentHead.closed .chev {
+  transform: rotate(-90deg);
+}
+
+.recentRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 12px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+  color: var(--fn-text-primary);
+}
+
+.recentRow:hover {
+  background: var(--fn-bg-hover);
+}
+
+.recentRow.active {
+  background: var(--fn-sidebar-item-active, var(--fn-bg-selected));
+}
+
+.recentTitle {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.agentTag {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fn-text-brand);
+  background: var(--fn-color-brand-bg, var(--fn-bg-selected));
+  border-radius: 6px;
+  padding: 0 6px;
+  max-width: 96px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.recentMeta {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: var(--fn-text-tertiary);
+}
+
+.badge {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0 7px;
+}
+
+.badgeRun {
+  color: var(--fn-text-brand);
+  background: var(--fn-color-brand-bg, var(--fn-bg-selected));
+}
+
+.badgeWait {
+  color: #b45309;
+  background: var(--fn-bg-warning-light);
+}
+
+.unreadDot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #dd6248;
+}
+
+.recentEmpty {
+  padding: 10px 12px;
+  font-size: 12.5px;
+  color: var(--fn-text-tertiary);
+}
+
+/* ---- Ctrl+K 标题搜索面板 ---- */
+
+.paletteOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(20, 26, 24, 0.45);
+  padding: 10dvh 16px 16px;
+}
+
+.palette {
+  max-width: 640px;
+  margin: 0 auto;
+  background: var(--fn-bg-modal, var(--fn-bg-container));
+  color: var(--fn-text-primary);
+  border-radius: 16px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  max-height: 76dvh;
+}
+
+.paletteHead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--fn-border, rgba(0, 0, 0, 0.08));
+}
+
+.paletteHead input {
+  flex: 1;
+  border: 0;
+  outline: none;
+  background: none;
+  font-size: 16px;
+  color: inherit;
+}
+
+.paletteResults {
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.paletteRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  font-size: 14px;
+}
+
+.paletteRow.sel,
+.paletteRow:hover {
+  background: var(--fn-sidebar-item-active, var(--fn-bg-selected));
+}
+
+.paletteFoot {
+  padding: 9px 18px;
+  border-top: 1px solid var(--fn-border, rgba(0, 0, 0, 0.08));
+  font-size: 12px;
+  color: var(--fn-text-tertiary);
+  display: flex;
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .paletteOverlay {
+    padding: 0;
+  }
+  .palette {
+    max-height: 100dvh;
+    height: 100dvh;
+    border-radius: 0;
+    max-width: none;
+  }
+}

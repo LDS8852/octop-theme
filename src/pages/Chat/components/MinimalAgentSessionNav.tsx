@@ -38,6 +38,7 @@ import { saveSessionShared } from "../utils/shareSession";
 import { formatThreadTitle } from "../utils/threadTitle";
 import { onSessionEvent } from "../hooks/chatStore";
 import { useExpertSessionCatalog } from "../hooks/useExpertSessionCatalog";
+import RecentSessionsSection from "../../../lite/RecentSessionsSection";
 import { useHiddenSharedExperts } from "../hooks/useHiddenSharedExperts";
 import HiddenExpertsToggle from "./HiddenExpertsToggle";
 import { useExpertSort } from "../hooks/useExpertSort";
@@ -498,6 +499,26 @@ export default function MinimalAgentSessionNav({
     return blocks;
   }, [hiddenAgents.length, listedHiddenAgents, showingHidden, visibleAgents]);
 
+  // Octop Lite (#3502): 首次使用（无已存折叠偏好）时默认折叠全部专家
+  // 文件夹，仅展开当前专家；用户手动展开/折叠后以已存偏好为准。
+  const liteDefaultCollapseDone = useRef(false);
+  useEffect(() => {
+    if (liteDefaultCollapseDone.current || agents.length === 0) return;
+    liteDefaultCollapseDone.current = true;
+    try {
+      if (localStorage.getItem(FOLDER_COLLAPSED_KEY)) return;
+    } catch {
+      return;
+    }
+    const collapsed = new Set(
+      agents
+        .map((a) => a.agent_id)
+        .filter((id) => id !== activeAgentId),
+    );
+    setCollapsedFolders(collapsed);
+    saveCollapsedFolders(collapsed);
+  }, [agents, activeAgentId]);
+
   // Ensure the active expert folder stays open.
   useEffect(() => {
     if (!activeAgentId) return;
@@ -800,6 +821,14 @@ export default function MinimalAgentSessionNav({
         <ExpertSortMenu mode={sortMode} onChange={setSortMode} />
       </div>
       <ChatNavDrawerHost scope={navCreate.scope} onClose={navCreate.close} />
+      {/* Octop Lite: 跨专家最近会话 */}
+      {!searching ? (
+        <RecentSessionsSection
+          agents={agents}
+          activeId={activeId}
+          onSelect={onSelect}
+        />
+      ) : null}
       {visibleAgents.length === 0 &&
       (searching || loading || hiddenAgents.length === 0) ? (
         searching ? (
