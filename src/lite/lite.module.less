@@ -288,6 +288,16 @@
   cursor: pointer;
   text-align: left;
   flex: 0 0 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  /* 以按钮自身宽度为容器：窄时先隐藏快捷键提示，保图标+文字完整 */
+  container-type: inline-size;
+}
+
+/* 图标+文字不收缩、不换行 */
+.newChatLabel {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 .newChatBtn:hover {
@@ -308,9 +318,18 @@
 
 .newChatKbd {
   margin-left: auto;
+  flex: 0 1 auto;
+  white-space: nowrap;
   font-size: 10px;
   font-weight: 400;
   color: var(--fn-text-tertiary);
+}
+
+/* 按钮宽 <230px（按钮行总宽约 <300px，含刷新/排序图标）时隐藏快捷键提示 */
+@container (max-width: 229px) {
+  .newChatKbd {
+    display: none;
+  }
 }
 
 @media (max-width: 640px) {

@@ -91,7 +91,9 @@ export default function NewChatPicker({ agents, onNewChat, inline }: Props) {
         title="新建会话（Ctrl+Shift+O）"
         data-testid="lite-new-chat"
       >
-        <span aria-hidden>＋</span> 新建会话
+        <span className={styles.newChatLabel}>
+          <span aria-hidden>＋</span> 新建会话
+        </span>
         <span className={styles.newChatKbd}>Ctrl+Shift+O</span>
       </button>
       {open ? (

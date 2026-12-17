@@ -96,3 +96,13 @@
   「新建会话」按钮移到其位置与刷新/排序图标同行（`NewChatPicker`
   新增 `inline` 样式：flex 占满剩余宽、30px 高）；专家管理页等其他
   创建入口与空状态创建入口保留。Ctrl/Cmd+Shift+O 不变。
+
+## v1.0.5（2026-12-17，用户实测反馈）
+
+- 修复侧栏拉到最小时「新建会话」按钮文字被挤压换行：图标+文字包
+  `.newChatLabel`（`white-space:nowrap`、`flex:0 0 auto` 不收缩），
+  按钮本身 `nowrap`+`overflow:hidden`；按钮设为 inline-size 容器，
+  按钮宽 <230px（按钮行总宽约 <300px，含刷新/排序图标）时经
+  `@container` 查询自动隐藏右侧 `Ctrl+Shift+O` 快捷键提示，宽时
+  正常显示（`src/lite/NewChatPicker.tsx`、`lite.module.less`）。
+  经典+极简布局同享此组件；移动端原有隐藏提示规则不变。
