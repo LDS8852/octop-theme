@@ -54,3 +54,9 @@
 升级合并时若官方已修复此问题，以官方实现为准，删除本条改动即可。
 注意：此修复只在装上 Lite 后生效；首次安装仍受官方默认主题 bug 影响，
 需手动解压到 `~/.octop/themes/octop-lite-full/` 或 curl 上传（见 README）。
+
+## v1.0.2（2026-12-17，用户实测反馈）
+
+- 最近会话改两行布局：第一行标题占满宽度，第二行专家名 + 时间（`src/lite/RecentSessionsSection.tsx`、`lite.module.less`）。
+- 修复侧栏拖不动：官方 `RailEdgeControl.module.less` 漏定义 `.resizeGrip`（手柄零尺寸），补全高 12px 拖拽区；会话栏宽度范围 200–360 → 240–520px（`useChatSidebarState.ts`），持久化键仍为官方 `octop:chat-sidebar:width`。上游若修复手柄样式，合并时以官方为准、保留宽度范围。
+- 深色 Lite 配色补齐 `--fn-sidebar-bg`/`--fn-bg-elevated`/`--fn-bg-modal`/`--fn-bg-tertiary`（此前导航栏仍是官方深灰），背景青绿调略加深。

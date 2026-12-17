@@ -38,7 +38,7 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 7px 12px;
+  padding: 8px 12px;
   background: none;
   border: 0;
   cursor: pointer;
@@ -53,6 +53,28 @@
 
 .recentRow.active {
   background: var(--fn-sidebar-item-active, var(--fn-bg-selected));
+}
+
+.recentMain {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.recentTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.recentSubRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
 .recentTitle {
@@ -71,7 +93,7 @@
   background: var(--fn-color-brand-bg, var(--fn-bg-selected));
   border-radius: 6px;
   padding: 0 6px;
-  max-width: 96px;
+  max-width: 160px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

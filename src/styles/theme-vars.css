@@ -584,6 +584,7 @@ html[data-palette="lite"]:not([data-theme="dark"]) {
   --fn-bg-layout: #f6f4ef;
   --fn-bg-container: #fffdf9;
   --fn-bg-sidebar: #f1eee5;
+  --fn-sidebar-bg: #f1eee5;
   --fn-bg-page: #f6f4ef;
   --fn-bg-base: #fffdf9;
   --fn-surface: #fffdf9;
@@ -623,11 +624,15 @@ html[data-palette="lite"]:not([data-theme="dark"]) {
 }
 
 html[data-palette="lite"][data-theme="dark"] {
-  --fn-bg-primary: #1a201d;
-  --fn-bg-secondary: #232b27;
-  --fn-bg-layout: #121614;
-  --fn-bg-container: #1a201d;
-  --fn-bg-sidebar: #161c19;
+  --fn-bg-primary: #1a211e;
+  --fn-bg-secondary: #232d29;
+  --fn-bg-tertiary: #2a3530;
+  --fn-bg-elevated: #212a26;
+  --fn-bg-modal: #1e2622;
+  --fn-bg-layout: #111613;
+  --fn-bg-container: #1a211e;
+  --fn-bg-sidebar: #151d19;
+  --fn-sidebar-bg: #151d19;
   --fn-bg-page: #121614;
   --fn-bg-base: #1a201d;
   --fn-surface: #1a201d;

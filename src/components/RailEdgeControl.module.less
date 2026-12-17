@@ -110,3 +110,16 @@
 .btnAfter {
   transform: translate(3px, -50%);
 }
+
+/* Octop Lite: 官方漏定义 .resizeGrip，手柄零尺寸导致侧栏拖不动；补全高拖拽区 */
+.resizeGrip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 12px;
+  transform: translateX(-50%);
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 0;
+}

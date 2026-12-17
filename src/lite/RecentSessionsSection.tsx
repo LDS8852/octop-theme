@@ -89,23 +89,29 @@ export default function RecentSessionsSection({
               onClick={() => onSelect(session.id, agentId)}
               title={`${agentName} · ${session.name}`}
             >
-              {session.pinned ? <span aria-label="置顶">📌</span> : null}
-              <span className={styles.recentTitle}>{session.name}</span>
-              {session.turnActive ? (
-                <span className={cx(styles.badge, styles.badgeRun)}>
-                  生成中
+              <span className={styles.recentMain}>
+                <span className={styles.recentTitleRow}>
+                  {session.pinned ? <span aria-label="置顶">📌</span> : null}
+                  <span className={styles.recentTitle}>{session.name}</span>
+                  {session.turnActive ? (
+                    <span className={cx(styles.badge, styles.badgeRun)}>
+                      生成中
+                    </span>
+                  ) : session.awaitingUser ? (
+                    <span className={cx(styles.badge, styles.badgeWait)}>
+                      待确认
+                    </span>
+                  ) : null}
+                  {(session.unreadCount ?? 0) > 0 ? (
+                    <span className={styles.unreadDot} aria-label="未读" />
+                  ) : null}
                 </span>
-              ) : session.awaitingUser ? (
-                <span className={cx(styles.badge, styles.badgeWait)}>
-                  待确认
+                <span className={styles.recentSubRow}>
+                  <span className={styles.agentTag}>{agentName}</span>
+                  <span className={styles.recentMeta}>
+                    {fmtTime(session.updatedAt)}
+                  </span>
                 </span>
-              ) : null}
-              {(session.unreadCount ?? 0) > 0 ? (
-                <span className={styles.unreadDot} aria-label="未读" />
-              ) : null}
-              <span className={styles.agentTag}>{agentName}</span>
-              <span className={styles.recentMeta}>
-                {fmtTime(session.updatedAt)}
               </span>
             </button>
           ))
