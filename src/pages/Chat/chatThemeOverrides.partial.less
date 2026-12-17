@@ -168,7 +168,8 @@
 
 .minimalAgentNav {
   gap: 0;
-  overflow-y: auto;
+  /* Octop Lite: 顶部固定（搜索/切换/新建会话），下方一体滚动 */
+  overflow: hidden;
   padding-top: 2px;
 
   .sessionSearchWrap {
@@ -191,6 +192,14 @@
     height: 30px;
     border-radius: 8px;
   }
+}
+
+/* Octop Lite: 最近会话 + 专家列表一体滚动区 */
+.liteScrollArea {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 4px 10px;
 }
 
 .minimalAgentSection {

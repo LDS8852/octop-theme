@@ -1,14 +1,13 @@
 /* Octop Lite 增强组件样式：全部走官方 --fn-* 变量，深浅色自动跟随 */
 
 .recentSection {
-  /* 侧栏是 flex 纵列且仅专家列表区可滚：本区必须限高自滚，
-     否则展开时撑爆侧栏、把专家列表挤没且区内滚不动 */
+  /* 与专家列表一体滚动：本区在外层滚动区顶部，限高 + 区内独立小滚动，
+     向下滚专家时本区被顶上去滚走 */
   display: flex;
   flex-direction: column;
-  flex: 0 1 auto;
-  min-height: 0;
+  flex: 0 0 auto;
   max-height: min(440px, 48dvh);
-  margin: 4px 8px 10px;
+  margin: 0 0 10px;
   border: 1px solid var(--fn-border, rgba(0, 0, 0, 0.08));
   border-radius: 12px;
   background: var(--fn-bg-container);
@@ -18,8 +17,30 @@
 .recentList {
   overflow-y: auto;
   min-height: 0;
-  /* 不设 overscroll-behavior: contain，滚到底继续链式滚动到下方专家列表 */
+  /* 不设 overscroll-behavior: contain，滚到底继续链式滚动到外层一体滚动区 */
+  /* 细小贴边滚动条，与官方全局样式一致（5px 弱 thumb），默认更淡、hover 才明显 */
   scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.recentSection:hover .recentList {
+  scrollbar-color: var(--fn-text-quaternary) transparent;
+}
+.recentList::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+.recentList::-webkit-scrollbar-track {
+  background: transparent;
+}
+.recentList::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: var(--fn-radius-full, 999px);
+}
+.recentSection:hover .recentList::-webkit-scrollbar-thumb {
+  background: var(--fn-text-quaternary);
+}
+.recentList::-webkit-scrollbar-thumb:hover {
+  background: var(--fn-text-tertiary);
 }
 
 .recentHead {
@@ -271,6 +292,18 @@
 
 .newChatBtn:hover {
   filter: brightness(1.05);
+}
+
+/* 原「创建专家」按钮位：与刷新/排序图标同一行同高 */
+.newChatBtnInline {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  height: 30px;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 8px;
+  justify-content: center;
 }
 
 .newChatKbd {

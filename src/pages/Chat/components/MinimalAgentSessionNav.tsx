@@ -53,10 +53,7 @@ import {
   type ChatNavScope,
 } from "../utils/chatNavScope";
 import AgentUnreadBadge from "./AgentUnreadBadge";
-import ChatNavScopeTabs, {
-  ChatNavCreateButton,
-  ChatNavScopeEmpty,
-} from "./ChatNavScopeTabs";
+import ChatNavScopeTabs, { ChatNavScopeEmpty } from "./ChatNavScopeTabs";
 import ExpertSortMenu from "./ExpertSortMenu";
 import SessionRefreshButton from "./SessionRefreshButton";
 import {
@@ -811,10 +808,8 @@ export default function MinimalAgentSessionNav({
         <ChatNavScopeTabs value={navScope} onChange={setNavScope} />
       </div>
       <div className={styles.sessionCreateRow}>
-        <ChatNavCreateButton
-          scope={navScope}
-          onCreate={() => navCreate.open(navScope)}
-        />
+        {/* Octop Lite: 原「创建专家」按钮位改为全局新建会话（先选专家） */}
+        <NewChatPicker agents={agents} onNewChat={onNewChat} inline />
         <SessionRefreshButton
           busy={refreshingSessions}
           onClick={() => void refreshSessions()}
@@ -822,9 +817,8 @@ export default function MinimalAgentSessionNav({
         <ExpertSortMenu mode={sortMode} onChange={setSortMode} />
       </div>
       <ChatNavDrawerHost scope={navCreate.scope} onClose={navCreate.close} />
-      {/* Octop Lite: 全局新建会话（先选专家） */}
-      <NewChatPicker agents={agents} onNewChat={onNewChat} />
-      {/* Octop Lite: 跨专家最近会话 */}
+      {/* Octop Lite: 最近会话与专家列表一体滚动（最近会话内含独立小滚动） */}
+      <div className={styles.liteScrollArea}>
       {!searching ? (
         <RecentSessionsSection
           agents={agents}
@@ -1029,6 +1023,7 @@ export default function MinimalAgentSessionNav({
           </section>
         );
       })}
+      </div>
     </div>
   );
 }

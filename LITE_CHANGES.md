@@ -78,3 +78,21 @@
   头像+名称+描述、可搜索、↑↓+Enter、Esc 关闭，移动端全屏弹层），
   选中走官方 `onNewChat(agentId)`（handleNewChatWithAgent：切专家、
   跳 /chat/<agentId> 空会话），不造平行逻辑。
+
+## v1.0.4（2026-12-17，用户实测反馈）
+
+- 一体滚动：最近会话移入外层滚动区顶部——经典布局移进 `.sessionItems`
+  内（`SessionList.tsx`），极简布局新增 `.liteScrollArea` 包裹最近会话+
+  专家列表、`.minimalAgentNav` 改 `overflow:hidden` 顶部固定
+  （`MinimalAgentSessionNav.tsx`、`chatThemeOverrides.partial.less`）。
+  向下滚专家时最近会话被顶上去；最近会话内部保留限高
+  `min(440px, 48dvh)` 独立小滚动，滚到底链式滚动到外层。
+  专家区无 onScroll 分页监听（加载更多为按钮），无监听迁移问题。
+- 最近会话内部滚动条改细小贴边：WebKit 4px、track 透明、thumb 默认
+  透明、hover 最近会话区才显 `--fn-text-quaternary`、thumb hover
+  `--fn-text-tertiary`；Firefox `scrollbar-width:thin` +
+  `scrollbar-color` 同步（`lite.module.less`）。
+- 对话页侧栏去掉「创建专家」按钮（`ChatNavCreateButton`，经典+极简），
+  「新建会话」按钮移到其位置与刷新/排序图标同行（`NewChatPicker`
+  新增 `inline` 样式：flex 占满剩余宽、30px 高）；专家管理页等其他
+  创建入口与空状态创建入口保留。Ctrl/Cmd+Shift+O 不变。

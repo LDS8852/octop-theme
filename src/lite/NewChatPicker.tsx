@@ -13,9 +13,11 @@ import styles from "./lite.module.less";
 interface Props {
   agents: OctopAgent[];
   onNewChat: (agentId: string) => void;
+  /** 放在原「创建专家」按钮行内：占满剩余宽度、与刷新/排序图标同高 */
+  inline?: boolean;
 }
 
-export default function NewChatPicker({ agents, onNewChat }: Props) {
+export default function NewChatPicker({ agents, onNewChat, inline }: Props) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [sel, setSel] = useState(0);
@@ -80,7 +82,7 @@ export default function NewChatPicker({ agents, onNewChat }: Props) {
     <>
       <button
         type="button"
-        className={styles.newChatBtn}
+        className={cx(styles.newChatBtn, inline && styles.newChatBtnInline)}
         onClick={() => {
           setOpen(true);
           setQuery("");
