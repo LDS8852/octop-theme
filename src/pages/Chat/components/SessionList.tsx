@@ -59,6 +59,7 @@ import {
 } from "../utils/navSessionSearch";
 import { sortExpertsByPin } from "../utils/pinnedExpertsPrefs";
 import RecentSessionsSection from "../../../lite/RecentSessionsSection";
+import NewChatPicker from "../../../lite/NewChatPicker";
 import {
   initialChatNavScope,
   matchesChatNavScope,
@@ -946,6 +947,8 @@ export default function SessionList({
       </div>
       <ChatNavDrawerHost scope={navCreate.scope} onClose={navCreate.close} />
 
+      {/* Octop Lite: 全局新建会话（先选专家） */}
+      <NewChatPicker agents={agents} onNewChat={onNewChat} />
       {/* Octop Lite: 跨专家最近会话 */}
       {!searching ? (
         <RecentSessionsSection

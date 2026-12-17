@@ -72,50 +72,59 @@ export default function RecentSessionsSection({
         🕘 最近会话
         <span className={styles.chev}>▾</span>
       </button>
-      {open &&
-        (loading && entries.length === 0 ? (
-          <div className={styles.recentEmpty}>加载中…</div>
-        ) : entries.length === 0 ? (
-          <div className={styles.recentEmpty}>暂无会话</div>
-        ) : (
-          entries.slice(0, SHOW_COUNT).map(({ session, agentId, agentName }) => (
-            <button
-              type="button"
-              key={`${agentId}:${session.id}`}
-              className={cx(
-                styles.recentRow,
-                session.id === activeId && styles.active,
-              )}
-              onClick={() => onSelect(session.id, agentId)}
-              title={`${agentName} · ${session.name}`}
-            >
-              <span className={styles.recentMain}>
-                <span className={styles.recentTitleRow}>
-                  {session.pinned ? <span aria-label="置顶">📌</span> : null}
-                  <span className={styles.recentTitle}>{session.name}</span>
-                  {session.turnActive ? (
-                    <span className={cx(styles.badge, styles.badgeRun)}>
-                      生成中
+      {open ? (
+        <div className={styles.recentList}>
+          {loading && entries.length === 0 ? (
+            <div className={styles.recentEmpty}>加载中…</div>
+          ) : entries.length === 0 ? (
+            <div className={styles.recentEmpty}>暂无会话</div>
+          ) : (
+            entries
+              .slice(0, SHOW_COUNT)
+              .map(({ session, agentId, agentName }) => (
+                <button
+                  type="button"
+                  key={`${agentId}:${session.id}`}
+                  className={cx(
+                    styles.recentRow,
+                    session.id === activeId && styles.active,
+                  )}
+                  onClick={() => onSelect(session.id, agentId)}
+                  title={`${agentName} · ${session.name}`}
+                >
+                  <span className={styles.recentMain}>
+                    <span className={styles.recentTitleRow}>
+                      {session.pinned ? (
+                        <span className={styles.pinMark} aria-label="置顶">
+                          📌
+                        </span>
+                      ) : null}
+                      <span className={styles.recentTitle}>{session.name}</span>
+                      {session.turnActive ? (
+                        <span className={cx(styles.badge, styles.badgeRun)}>
+                          生成中
+                        </span>
+                      ) : session.awaitingUser ? (
+                        <span className={cx(styles.badge, styles.badgeWait)}>
+                          待确认
+                        </span>
+                      ) : null}
+                      {(session.unreadCount ?? 0) > 0 ? (
+                        <span className={styles.unreadDot} aria-label="未读" />
+                      ) : null}
                     </span>
-                  ) : session.awaitingUser ? (
-                    <span className={cx(styles.badge, styles.badgeWait)}>
-                      待确认
+                    <span className={styles.recentSubRow}>
+                      <span className={styles.agentTag}>{agentName}</span>
+                      <span className={styles.recentMeta}>
+                        {fmtTime(session.updatedAt)}
+                      </span>
                     </span>
-                  ) : null}
-                  {(session.unreadCount ?? 0) > 0 ? (
-                    <span className={styles.unreadDot} aria-label="未读" />
-                  ) : null}
-                </span>
-                <span className={styles.recentSubRow}>
-                  <span className={styles.agentTag}>{agentName}</span>
-                  <span className={styles.recentMeta}>
-                    {fmtTime(session.updatedAt)}
                   </span>
-                </span>
-              </span>
-            </button>
-          ))
-        ))}
+                </button>
+              ))
+          )}
+        </div>
+      ) : null}
     </div>
   );
 }

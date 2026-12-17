@@ -39,6 +39,7 @@ import { formatThreadTitle } from "../utils/threadTitle";
 import { onSessionEvent } from "../hooks/chatStore";
 import { useExpertSessionCatalog } from "../hooks/useExpertSessionCatalog";
 import RecentSessionsSection from "../../../lite/RecentSessionsSection";
+import NewChatPicker from "../../../lite/NewChatPicker";
 import { useHiddenSharedExperts } from "../hooks/useHiddenSharedExperts";
 import HiddenExpertsToggle from "./HiddenExpertsToggle";
 import { useExpertSort } from "../hooks/useExpertSort";
@@ -821,6 +822,8 @@ export default function MinimalAgentSessionNav({
         <ExpertSortMenu mode={sortMode} onChange={setSortMode} />
       </div>
       <ChatNavDrawerHost scope={navCreate.scope} onClose={navCreate.close} />
+      {/* Octop Lite: 全局新建会话（先选专家） */}
+      <NewChatPicker agents={agents} onNewChat={onNewChat} />
       {/* Octop Lite: 跨专家最近会话 */}
       {!searching ? (
         <RecentSessionsSection

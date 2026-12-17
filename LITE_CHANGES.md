@@ -11,6 +11,7 @@
 |---|---|
 | `src/lite/crossExpertSessions.ts` | 跨专家会话聚合：并行拉各专家 threads、置顶优先+最近活跃合并、标题过滤、20s 缓存 hook |
 | `src/lite/RecentSessionsSection.tsx` | 跨专家「最近会话」混合列表（专家标签、置顶/未读/生成中/待确认、点开直达） |
+| `src/lite/NewChatPicker.tsx` | 全局「新建会话」按钮 + 专家选择弹层（v1.0.3） |
 | `src/lite/TitleSearchPalette.tsx` | Ctrl/Cmd+K 全局标题搜索面板（标题+专家名，键盘选择打开） |
 | `src/lite/lite.module.less` | 上述组件样式，全部走官方 `--fn-*` 变量 |
 | `src/lite/crossExpertSessions.test.ts` | 聚合/过滤纯逻辑单测 |
@@ -60,3 +61,20 @@
 - 最近会话改两行布局：第一行标题占满宽度，第二行专家名 + 时间（`src/lite/RecentSessionsSection.tsx`、`lite.module.less`）。
 - 修复侧栏拖不动：官方 `RailEdgeControl.module.less` 漏定义 `.resizeGrip`（手柄零尺寸），补全高 12px 拖拽区；会话栏宽度范围 200–360 → 240–520px（`useChatSidebarState.ts`），持久化键仍为官方 `octop:chat-sidebar:width`。上游若修复手柄样式，合并时以官方为准、保留宽度范围。
 - 深色 Lite 配色补齐 `--fn-sidebar-bg`/`--fn-bg-elevated`/`--fn-bg-modal`/`--fn-bg-tertiary`（此前导航栏仍是官方深灰），背景青绿调略加深。
+
+## v1.0.3（2026-12-17，用户实测反馈）
+
+- 最近会话滚动修复：侧栏为 flex 纵列且仅专家列表区（`.sessionItems`）可滚，
+  最近会话区此前无高度上限、自身 `overflow:hidden`，展开后撑爆侧栏把专家
+  列表挤没且区内滚不动。现 `.recentSection` 限高 `min(440px, 48dvh)`、
+  flex 纵列，条目包进 `.recentList`（`overflow-y:auto`、不设
+  overscroll contain，滚到底链式滚动到下方专家列表），标题头固定。
+- 最近会话第二行缩小：专家标签/时间/状态徽标 11px→10px、标签内边距
+  0 6px→0 4px、行高收紧（15px）、行 padding 8px→6px、置顶标记 10px、
+  未读点 8px→6px；标题 13px→13.5px。
+- 新增全局「新建会话」按钮（`src/lite/NewChatPicker.tsx`）：挂在经典
+  SessionList 与极简 MinimalAgentSessionNav 侧栏、最近会话区上方；
+  点击或 Ctrl/Cmd+Shift+O 弹出专家选择（仅可聊天专家、官方 ExpertIcon
+  头像+名称+描述、可搜索、↑↓+Enter、Esc 关闭，移动端全屏弹层），
+  选中走官方 `onNewChat(agentId)`（handleNewChatWithAgent：切专家、
+  跳 /chat/<agentId> 空会话），不造平行逻辑。
