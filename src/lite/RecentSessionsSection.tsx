@@ -3,10 +3,15 @@
  * 挂在聊天侧栏（经典 SessionList / 极简 MinimalAgentSessionNav）顶部，
  * 不用先想进哪个专家，点开直接续聊。
  */
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import cx from "classnames";
 import type { OctopAgent } from "../context/AgentContext";
 import { useCrossExpertSessions } from "./crossExpertSessions";
+import {
+  RECENT_HEIGHT_KEY,
+  clampRecentHeight,
+  parseRecentHeight,
+} from "./recentHeight";
 import styles from "./lite.module.less";
 
 const OPEN_KEY = "octop-lite:recent-open";
@@ -47,6 +52,74 @@ export default function RecentSessionsSection({
     limitPerAgent: 30,
     enabled: open && agents.length > 1,
   });
+  // 用户拖拽高度（px）；null = 默认限高 min(440px, 48dvh)
+  const [height, setHeight] = useState<number | null>(() => {
+    try {
+      return parseRecentHeight(
+        localStorage.getItem(RECENT_HEIGHT_KEY),
+        window.innerHeight,
+      );
+    } catch {
+      return null;
+    }
+  });
+  const [dragging, setDragging] = useState(false);
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ startY: number; startHeight: number } | null>(
+    null,
+  );
+
+  const persistHeight = useCallback((h: number | null) => {
+    try {
+      if (h == null) localStorage.removeItem(RECENT_HEIGHT_KEY);
+      else localStorage.setItem(RECENT_HEIGHT_KEY, String(h));
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const onGripPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const el = sectionRef.current;
+    if (!el) return;
+    e.preventDefault();
+    dragRef.current = { startY: e.clientY, startHeight: el.offsetHeight };
+    setDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onGripPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    setHeight(
+      clampRecentHeight(
+        drag.startHeight + (e.clientY - drag.startY),
+        window.innerHeight,
+      ),
+    );
+  };
+  const onGripPointerEnd = () => {
+    if (!dragRef.current) return;
+    dragRef.current = null;
+    setDragging(false);
+    setHeight((h) => {
+      persistHeight(h);
+      return h;
+    });
+  };
+  const resetHeight = () => {
+    setHeight(null);
+    persistHeight(null);
+  };
+  const onGripKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault();
+    const base = height ?? sectionRef.current?.offsetHeight ?? 440;
+    const next = clampRecentHeight(
+      base + (e.key === "ArrowDown" ? 16 : -16),
+      window.innerHeight,
+    );
+    setHeight(next);
+    persistHeight(next);
+  };
 
   if (agents.length <= 1) return null;
 
@@ -62,7 +135,16 @@ export default function RecentSessionsSection({
   };
 
   return (
-    <div className={styles.recentSection} data-testid="lite-recent-sessions">
+    <div
+      ref={sectionRef}
+      className={cx(styles.recentSection, dragging && styles.recentDragging)}
+      data-testid="lite-recent-sessions"
+      style={
+        open && height != null
+          ? { height, maxHeight: "none" }
+          : undefined
+      }
+    >
       <button
         type="button"
         className={cx(styles.recentHead, !open && styles.closed)}
@@ -124,6 +206,22 @@ export default function RecentSessionsSection({
               ))
           )}
         </div>
+      ) : null}
+      {open ? (
+        <div
+          className={styles.recentGrip}
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="拖拽调整最近会话高度（双击恢复默认）"
+          title="拖拽调整高度，双击恢复默认"
+          tabIndex={0}
+          onPointerDown={onGripPointerDown}
+          onPointerMove={onGripPointerMove}
+          onPointerUp={onGripPointerEnd}
+          onPointerCancel={onGripPointerEnd}
+          onDoubleClick={resetHeight}
+          onKeyDown={onGripKeyDown}
+        />
       ) : null}
     </div>
   );

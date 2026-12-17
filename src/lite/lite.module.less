@@ -15,6 +15,7 @@
 }
 
 .recentList {
+  flex: 1 1 auto;
   overflow-y: auto;
   min-height: 0;
   /* 不设 overscroll-behavior: contain，滚到底继续链式滚动到外层一体滚动区 */
@@ -41,6 +42,38 @@
 }
 .recentList::-webkit-scrollbar-thumb:hover {
   background: var(--fn-text-tertiary);
+}
+
+/* 下边界拖拽手柄：细条 + 中央小横线，hover/拖拽时显现 */
+.recentGrip {
+  flex: 0 0 auto;
+  height: 10px;
+  margin-top: -2px;
+  cursor: ns-resize;
+  touch-action: none;
+  position: relative;
+  outline: none;
+}
+.recentGrip::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 36px;
+  height: 3px;
+  border-radius: var(--fn-radius-full, 999px);
+  background: var(--fn-text-quaternary);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.15s;
+}
+.recentSection:hover .recentGrip::after,
+.recentGrip:focus-visible::after,
+.recentDragging .recentGrip::after {
+  opacity: 1;
+}
+.recentDragging {
+  user-select: none;
 }
 
 .recentHead {
