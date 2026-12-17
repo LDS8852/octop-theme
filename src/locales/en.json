@@ -5159,6 +5159,7 @@
       "violet": "Violet",
       "emerald": "Emerald",
       "slate": "Slate",
+      "amber": "Warm Amber",
       "custom": "Custom color"
     },
     "currentVersion": "Current version v{{version}}",

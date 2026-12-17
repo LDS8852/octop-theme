@@ -10,6 +10,7 @@ export type ThemePalette =
   | "violet"
   | "emerald"
   | "slate"
+  | "amber"
   | "custom";
 
 export const VALID_PALETTES: ThemePalette[] = [
@@ -22,6 +23,7 @@ export const VALID_PALETTES: ThemePalette[] = [
   "violet",
   "emerald",
   "slate",
+  "amber",
 ];
 
 /** Curated palettes only — "custom" is handled separately via a hex value. */
@@ -57,6 +59,7 @@ export const PALETTE_SWATCH: Record<ThemePalette, string> = {
   violet: "#7C3AED",
   emerald: "#10B981",
   slate: "#64748B",
+  amber: "#D97706",
   custom: DEFAULT_CUSTOM_COLOR, // live swatch is provided by the picker UI
 };
 
@@ -283,6 +286,30 @@ export const ANTD_BRAND_TOKENS: Record<
       colorLink: "#94A3B8",
     },
   },
+  amber: {
+    light: {
+      colorPrimary: "#B45309",
+      colorPrimaryHover: "#92400E",
+      colorPrimaryActive: "#78350F",
+      colorLink: "#B45309",
+      colorPrimaryBg: "rgba(217, 119, 6, 0.08)",
+      colorPrimaryBgHover: "rgba(217, 119, 6, 0.14)",
+      colorPrimaryBorder: "rgba(217, 119, 6, 0.3)",
+    },
+    dark: {
+      colorPrimary: "#B45309",
+      colorPrimaryBg: "rgba(217, 119, 6, 0.14)",
+      colorPrimaryBgHover: "rgba(217, 119, 6, 0.2)",
+      colorPrimaryBorder: "rgba(217, 119, 6, 0.3)",
+      colorPrimaryBorderHover: "rgba(217, 119, 6, 0.4)",
+      colorPrimaryHover: "#92400E",
+      colorPrimaryActive: "#78350F",
+      colorPrimaryText: "#FBBF24",
+      colorPrimaryTextHover: "#FCD34D",
+      colorPrimaryTextActive: "#D97706",
+      colorLink: "#FBBF24",
+    },
+  },
 };
 
 /** Resolved Ant Design / chart primary for the active palette × mode. */
@@ -449,6 +476,13 @@ export function customPaletteCssVars(hex: string, isDark: boolean): string {
   const rgbOnDark = hexToRgb(onDark).join(", ");
   if (isDark) {
     return `html[data-palette="custom"][data-theme="dark"]{
+--fn-bg-primary: ${mixHex("#16181d", solid, 0.08)};
+--fn-bg-layout: ${mixHex("#101216", solid, 0.06)};
+--fn-bg-container: ${mixHex("#1a1d24", solid, 0.08)};
+--fn-bg-sidebar: ${mixHex("#12141a", solid, 0.07)};
+--fn-sidebar-bg: ${mixHex("#12141a", solid, 0.07)};
+--fn-bg-elevated: ${mixHex("#1e2129", solid, 0.08)};
+--fn-bg-modal: ${mixHex("#1a1d24", solid, 0.08)};
 --fn-bg-hover: rgba(${rgb}, 0.1);
 --fn-bg-active: rgba(${rgb}, 0.16);
 --fn-bg-selected: rgba(${rgb}, 0.12);
@@ -480,6 +514,13 @@ export function customPaletteCssVars(hex: string, isDark: boolean): string {
 }`;
   }
   return `html[data-palette="custom"]:not([data-theme="dark"]){
+--fn-bg-primary: ${mixHex("#ffffff", solid, 0.03)};
+--fn-bg-layout: ${mixHex("#f7f7f8", solid, 0.05)};
+--fn-bg-container: ${mixHex("#ffffff", solid, 0.02)};
+--fn-bg-sidebar: ${mixHex("#f3f3f5", solid, 0.06)};
+--fn-sidebar-bg: ${mixHex("#f3f3f5", solid, 0.06)};
+--fn-bg-elevated: ${mixHex("#ffffff", solid, 0.03)};
+--fn-bg-modal: ${mixHex("#ffffff", solid, 0.02)};
 --fn-bg-hover: rgba(${rgb}, 0.04);
 --fn-bg-active: rgba(${rgb}, 0.08);
 --fn-bg-selected: rgba(${rgb}, 0.06);

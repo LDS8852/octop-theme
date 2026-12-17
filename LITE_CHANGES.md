@@ -124,6 +124,36 @@
   命中抑制时改为保持折叠（手动 toggle/点专家清除抑制）。
   最近会话点击跳转行为不变。
 
+## v1.1.0（2026-12-17）
+
+- **运行状态中心**：`RecentSessionsSection` 顶部状态条，汇总
+  `summarizeStatus`（crossExpertSessions 新增纯函数）的运行中
+  （turn_active）/待确认（awaiting_user）/未读数，复用既有 20s
+  轮询数据不新增请求；无状态不占位，单个待确认点击直达，
+  多个展开清单点选。经典+极简共用组件，移动端可见。
+- **标题检索优化**：新增 `src/lite/searchMatch.ts`，拼音全拼/
+  首字母（tiny-pinyin，dist 约 36KB、无依赖，仅搜索引用）+
+  子序列模糊 + 相关性排序（标题前缀>包含>首字母>全拼>专家名>
+  模糊，置顶/近 5 天活跃加权）；每专家取数本已是 100（v1.0.x
+  既有），结果命中高亮、显示专家名+相对时间。
+- **会话分组/归档**：新增 `src/lite/sessionGroups.ts`（localStorage
+  键 `octop-lite:session-groups`，sessionId → {groupId, archived,
+  agentId, agentName, title}）与 `SessionLiteMenu.tsx`（antd
+  Dropdown … 菜单：置顶/移动到分组/新建分组/归档）；最近会话区
+  下方分组区（可折叠、删组）与已归档区（恢复）；归档会话从
+  最近列表隐藏。专家记录行（SessionList/MinimalAgentSessionNav）
+  官方 … 菜单追加分组/归档项（置顶沿用官方项）。
+- **最近会话置顶**：行 … 菜单置顶/取消置顶，复用官方
+  `octopThreadsApi.patch(agentId, id, {pinned})`，后失效缓存刷新
+  排序；分组区行同菜单。
+- **配色可配置**：themePalettes 新增「暖橙 amber」预设（深/浅
+  背景+侧栏+强调成套，theme-vars.css 全变量块）；其余预设补
+  背景/侧栏色调覆盖；自定义色 `customPaletteCssVars` 增加同色相
+  背景/侧栏/容器派生。入口仍为头像菜单配色选择器，持久化与
+  深/浅正交，默认仍 Lite 青绿。
+- 新增单测：sessionGroups、searchMatch、summarizeStatus、
+  配色集合与自定义背景派生。
+
 ## v1.0.7（2026-12-17，用户实测反馈）
 
 - 最近会话区下边界可手动拖拽调整高度（专家全隐藏时可拉满下方空间）：

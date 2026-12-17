@@ -10,6 +10,7 @@ import { octopThreadsApi } from "../api/modules/octopThreads";
 import type { OctopAgent } from "../context/AgentContext";
 import { isAgentChatReady } from "../utils/agentError";
 import { toSession, type Session } from "../pages/Chat/hooks/useSessions";
+import { searchSessions } from "./searchMatch";
 
 export interface CrossExpertSession {
   session: Session;
@@ -32,18 +33,39 @@ export function mergeCrossExpertSessions(
   });
 }
 
-/** 标题搜索：匹配会话标题或专家名（正文索引为后续版本预留）。 */
+/** 标题搜索：拼音/模糊匹配 + 相关性排序（见 searchMatch）。 */
 export function filterByTitle(
   entries: CrossExpertSession[],
   query: string,
 ): CrossExpertSession[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return entries;
-  return entries.filter(
-    (e) =>
-      e.session.name.toLowerCase().includes(q) ||
-      e.agentName.toLowerCase().includes(q),
+  return searchSessions(entries, query);
+}
+
+export interface StatusSummary {
+  running: CrossExpertSession[];
+  awaiting: CrossExpertSession[];
+  unread: CrossExpertSession[];
+  unreadTotal: number;
+}
+
+/** 运行状态汇总：运行中 / 待确认 / 未读（复用跨专家轮询数据）。 */
+export function summarizeStatus(
+  entries: CrossExpertSession[],
+): StatusSummary {
+  const running = entries.filter((e) => e.session.turnActive);
+  const awaiting = entries.filter(
+    (e) => !e.session.turnActive && e.session.awaitingUser,
   );
+  const unread = entries.filter((e) => (e.session.unreadCount ?? 0) > 0);
+  return {
+    running,
+    awaiting,
+    unread,
+    unreadTotal: unread.reduce(
+      (sum, e) => sum + (e.session.unreadCount ?? 0),
+      0,
+    ),
+  };
 }
 
 interface CacheEntry {

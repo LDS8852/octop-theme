@@ -1,7 +1,7 @@
 {
   "id": "octop-lite-full",
   "name": "Octop Lite Full",
-  "version": "1.0.7",
+  "version": "1.1.0",
   "entry": "dist",
   "author": "qqqsss",
   "description": "基于官方前端的全功能主题：官方全部页面 + 跨专家最近会话、Ctrl+K 标题搜索、专家记录默认折叠、Lite 暖纸青绿配色。",

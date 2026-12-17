@@ -34,6 +34,7 @@ describe("theme palettes", () => {
       "violet",
       "emerald",
       "slate",
+      "amber", // Octop Lite v1.1.0 新增暖橙
     ]);
   });
 

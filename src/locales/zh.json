@@ -5159,6 +5159,7 @@
       "violet": "紫罗兰",
       "emerald": "翠绿",
       "slate": "石墨",
+      "amber": "暖橙",
       "custom": "自定义颜色"
     },
     "currentVersion": "当前版本 v{{version}}",

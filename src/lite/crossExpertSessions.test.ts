@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   filterByTitle,
   mergeCrossExpertSessions,
+  summarizeStatus,
   type CrossExpertSession,
 } from "./crossExpertSessions";
 import type { Session } from "../pages/Chat/hooks/useSessions";
@@ -72,5 +73,25 @@ describe("filterByTitle", () => {
 
   it("空查询返回全部", () => {
     expect(filterByTitle(entries, "  ")).toHaveLength(2);
+  });
+});
+
+describe("summarizeStatus", () => {
+  it("汇总运行中/待确认/未读", () => {
+    const mk = (id: string, extra: object) => {
+      const e = entry(id, id, "专家A", null);
+      Object.assign(e.session, extra);
+      return e;
+    };
+    const summary = summarizeStatus([
+      mk("1", { turnActive: true }),
+      mk("2", { awaitingUser: true }),
+      mk("3", { unreadCount: 2 }),
+      mk("4", { turnActive: true, awaitingUser: true, unreadCount: 1 }),
+      mk("5", {}),
+    ]);
+    expect(summary.running).toHaveLength(2);
+    expect(summary.awaiting).toHaveLength(1);
+    expect(summary.unreadTotal).toBe(3);
   });
 });

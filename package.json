@@ -1,7 +1,7 @@
 {
   "name": "octop-dashboard",
   "private": true,
-  "version": "1.0.7",
+  "version": "1.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host",
@@ -51,6 +51,7 @@
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
     "three": "^0.187.0",
+    "tiny-pinyin": "^1.3.2",
     "xlsx": "^0.18.5"
   },
   "overrides": {

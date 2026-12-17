@@ -7,7 +7,7 @@ import {
 } from "./appearanceStorage";
 import {
   DEFAULT_CUSTOM_COLOR,
-  DEFAULT_PALETTE,
+  DEFAULT_APPEARANCE_PALETTE,
   LEGACY_PALETTE_STORAGE_KEY,
   THEME_STORAGE_KEY,
 } from "./themePalettes";
@@ -21,9 +21,9 @@ afterEach(() => {
 });
 
 describe("appearanceStorage", () => {
-  it("defaults to system preference and rose palette", () => {
+  it("defaults to system preference and lite palette", () => {
     expect(readStoredAppearance().preference).toBe("system");
-    expect(readStoredAppearance().palette).toBe(DEFAULT_PALETTE);
+    expect(readStoredAppearance().palette).toBe(DEFAULT_APPEARANCE_PALETTE);
   });
 
   it("migrates legacy plain theme string + palette key", () => {
@@ -110,14 +110,14 @@ describe("appearanceStorage", () => {
   it("falls back safely on invalid JSON or unknown values", () => {
     localStorage.setItem(THEME_STORAGE_KEY, "{not-json");
     expect(readStoredAppearance().preference).toBe("system");
-    expect(readStoredAppearance().palette).toBe(DEFAULT_PALETTE);
+    expect(readStoredAppearance().palette).toBe(DEFAULT_APPEARANCE_PALETTE);
 
     localStorage.setItem(
       THEME_STORAGE_KEY,
       JSON.stringify({ preference: "neon", palette: "pink" }),
     );
     expect(readStoredAppearance().preference).toBe("system");
-    expect(readStoredAppearance().palette).toBe(DEFAULT_PALETTE);
+    expect(readStoredAppearance().palette).toBe(DEFAULT_APPEARANCE_PALETTE);
   });
 
   it("keeps each user's palette separate from the shared boot key", () => {
@@ -144,7 +144,7 @@ describe("appearanceStorage", () => {
 
     expect(readStoredAppearance(1).palette).toBe("violet");
     expect(readStoredAppearance(2).palette).toBe("indigo");
-    expect(readStoredAppearance(3).palette).toBe(DEFAULT_PALETTE);
+    expect(readStoredAppearance(3).palette).toBe(DEFAULT_APPEARANCE_PALETTE);
     expect(readStoredAppearance().palette).toBe("tech");
   });
 });

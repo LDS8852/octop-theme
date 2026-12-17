@@ -406,3 +406,74 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ---- v1.1.0 运行状态中心 / 分组归档 / 行菜单 ---- */
+.statusBar {
+  margin: 0 0 8px;
+  border: 1px solid var(--fn-border, rgba(0, 0, 0, 0.08));
+  border-radius: 12px;
+  background: var(--fn-bg-container);
+  overflow: hidden;
+}
+.statusBarHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 12px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--fn-text-primary);
+}
+.statusBarHead .chev { margin-left: auto; color: var(--fn-text-tertiary); }
+.statusUnread { font-size: 10px; font-weight: 600; color: #dd6248; }
+.statusRow {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  padding: 6px 12px; background: none; border: 0; cursor: pointer;
+  text-align: left; font-size: 13px; color: var(--fn-text-primary);
+}
+.statusRow:hover { background: var(--fn-bg-hover); }
+.rowMoreBtn {
+  flex: 0 0 auto; width: 22px; height: 22px; border: 0; border-radius: 6px;
+  background: none; cursor: pointer; color: var(--fn-text-tertiary);
+  opacity: 0; font-size: 13px; line-height: 1;
+}
+.recentRow:hover .rowMoreBtn, .rowMoreBtn:focus-visible { opacity: 1; }
+.rowMoreBtn:hover { background: var(--fn-bg-hover); color: var(--fn-text-primary); }
+.groupSection {
+  margin: 0 0 10px;
+  border: 1px solid var(--fn-border, rgba(0, 0, 0, 0.08));
+  border-radius: 12px;
+  background: var(--fn-bg-container);
+  overflow: hidden;
+}
+.groupBlock { padding-bottom: 4px; }
+.groupHead {
+  display: flex; align-items: center; gap: 6px; padding: 6px 12px 2px;
+  font-size: 12px; font-weight: 600; color: var(--fn-text-secondary, var(--fn-text-primary));
+}
+.groupDot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  margin-right: 6px; flex: 0 0 auto;
+}
+.groupName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.groupDelete {
+  border: 0; background: none; cursor: pointer; color: var(--fn-text-tertiary);
+  opacity: 0; font-size: 11px;
+}
+.groupHead:hover .groupDelete { opacity: 1; }
+.restoreBtn {
+  flex: 0 0 auto; border: 1px solid var(--fn-border, rgba(0,0,0,0.12));
+  background: none; border-radius: 6px; padding: 2px 8px; cursor: pointer;
+  font-size: 11px; color: var(--fn-text-brand);
+}
+.groupColorRow { display: flex; gap: 8px; margin-top: 12px; }
+.groupColorBtn {
+  width: 26px; height: 26px; border-radius: 50%; border: 0; cursor: pointer;
+}
+.paletteMark {
+  background: var(--fn-color-brand-bg, rgba(13,148,136,0.18));
+  color: inherit; border-radius: 2px; padding: 0 1px;
+}

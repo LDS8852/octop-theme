@@ -59,6 +59,11 @@ import {
 } from "../utils/navSessionSearch";
 import { sortExpertsByPin } from "../utils/pinnedExpertsPrefs";
 import RecentSessionsSection from "../../../lite/RecentSessionsSection";
+import {
+  NewGroupModal,
+  useLiteMenuItems,
+} from "../../../lite/SessionLiteMenu";
+import type { SessionRef } from "../../../lite/sessionGroups";
 import NewChatPicker from "../../../lite/NewChatPicker";
 import {
   clearSuppressAgentExpand,
@@ -103,6 +108,8 @@ interface SessionItemProps {
   shareable: boolean;
   forkDisabled?: boolean;
   forkDisabledHint?: string;
+  agentId?: string;
+  agentName?: string;
 }
 
 const SessionItem = memo(function SessionItem({
@@ -119,6 +126,8 @@ const SessionItem = memo(function SessionItem({
   shareable,
   forkDisabled,
   forkDisabledHint,
+  agentId,
+  agentName,
 }: SessionItemProps) {
   const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
@@ -151,6 +160,18 @@ const SessionItem = memo(function SessionItem({
     ? t("chat.forkNoAssistant")
     : forkDisabledHint;
   const owned = session.owned !== false;
+  // Octop Lite: 分组/归档菜单项（置顶沿用官方项，不重复）
+  const [liteNewGroupRef, setLiteNewGroupRef] =
+    useState<SessionRef | null>(null);
+  const liteRef: SessionRef = {
+    sessionId: session.id,
+    agentId: agentId ?? "",
+    agentName: agentName ?? "",
+    title: session.name,
+  };
+  const liteItems = useLiteMenuItems(liteRef, {
+    requestNewGroup: () => setLiteNewGroupRef(liteRef),
+  });
 
   const menuItems: MenuProps["items"] = owned
     ? [
@@ -217,6 +238,8 @@ const SessionItem = memo(function SessionItem({
             setIsEditing(true);
           },
         },
+        { type: "divider" as const },
+        ...(liteItems ?? []),
         {
           key: "delete",
           label: t("common.delete", "Delete"),
@@ -311,6 +334,10 @@ const SessionItem = memo(function SessionItem({
           ) : null}
         </>
       )}
+      <NewGroupModal
+        openRef={liteNewGroupRef}
+        onClose={() => setLiteNewGroupRef(null)}
+      />
     </div>
   );
 });
@@ -474,6 +501,8 @@ function ActiveAgentCard({
                 <SessionItem
                   key={s.id}
                   session={s}
+                  agentId={agent.agent_id}
+                  agentName={agent.name}
                   isActive={activeId === s.id}
                   workStatus={resolveSessionWorkStatus(s, liveWorkingIds)}
                   onSelect={(id) => onSelect(id, agent.agent_id)}

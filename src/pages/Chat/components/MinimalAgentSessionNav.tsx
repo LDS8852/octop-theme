@@ -39,6 +39,11 @@ import { formatThreadTitle } from "../utils/threadTitle";
 import { onSessionEvent } from "../hooks/chatStore";
 import { useExpertSessionCatalog } from "../hooks/useExpertSessionCatalog";
 import RecentSessionsSection from "../../../lite/RecentSessionsSection";
+import {
+  NewGroupModal,
+  useLiteMenuItems,
+} from "../../../lite/SessionLiteMenu";
+import type { SessionRef } from "../../../lite/sessionGroups";
 import NewChatPicker from "../../../lite/NewChatPicker";
 import {
   clearSuppressAgentExpand,
@@ -165,6 +170,8 @@ const PreviewSessionRow = memo(function PreviewSessionRow({
   shareable,
   forkDisabled,
   forkDisabledHint,
+  agentId,
+  agentName,
 }: {
   session: Session;
   isActive: boolean;
@@ -182,6 +189,8 @@ const PreviewSessionRow = memo(function PreviewSessionRow({
   shareable: boolean;
   forkDisabled?: boolean;
   forkDisabledHint?: string;
+  agentId?: string;
+  agentName?: string;
 }) {
   const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
@@ -214,6 +223,18 @@ const PreviewSessionRow = memo(function PreviewSessionRow({
     ? t("chat.forkNoAssistant")
     : forkDisabledHint;
   const owned = session.owned !== false;
+  // Octop Lite: 分组/归档菜单项（置顶沿用官方项，不重复）
+  const [liteNewGroupRef, setLiteNewGroupRef] =
+    useState<SessionRef | null>(null);
+  const liteRef: SessionRef = {
+    sessionId: session.id,
+    agentId: agentId ?? "",
+    agentName: agentName ?? "",
+    title: session.name,
+  };
+  const liteItems = useLiteMenuItems(liteRef, {
+    requestNewGroup: () => setLiteNewGroupRef(liteRef),
+  });
 
   const menuItems: MenuProps["items"] = owned
     ? [
@@ -280,6 +301,8 @@ const PreviewSessionRow = memo(function PreviewSessionRow({
             setIsEditing(true);
           },
         },
+        { type: "divider" as const },
+        ...(liteItems ?? []),
         {
           key: "delete",
           label: t("common.delete", "Delete"),
@@ -367,6 +390,10 @@ const PreviewSessionRow = memo(function PreviewSessionRow({
           ) : null}
         </>
       )}
+      <NewGroupModal
+        openRef={liteNewGroupRef}
+        onClose={() => setLiteNewGroupRef(null)}
+      />
     </div>
   );
 });
@@ -985,6 +1012,8 @@ export default function MinimalAgentSessionNav({
                       <PreviewSessionRow
                         key={session.id}
                         session={session}
+                        agentId={agent.agent_id}
+                        agentName={agent.name}
                         isActive={session.id === activeId}
                         workStatus={resolveSessionWorkStatus(
                           session,

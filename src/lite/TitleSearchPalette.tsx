@@ -12,9 +12,27 @@ import {
   useCrossExpertSessions,
   type CrossExpertSession,
 } from "./crossExpertSessions";
+import { fmtTime } from "./RecentSessionsSection";
 import styles from "./lite.module.less";
 
 const MAX_RESULTS = 30;
+
+/** 命中字高亮（仅原文包含时；拼音命中不高亮）。 */
+function highlight(text: string, query: string) {
+  const q = query.trim().toLowerCase();
+  if (!q) return text;
+  const idx = text.toLowerCase().indexOf(q);
+  if (idx < 0) return text;
+  return (
+    <>
+      {text.slice(0, idx)}
+      <mark className={styles.paletteMark}>
+        {text.slice(idx, idx + q.length)}
+      </mark>
+      {text.slice(idx + q.length)}
+    </>
+  );
+}
 
 export default function TitleSearchPalette() {
   const { agents } = useAgent();
@@ -79,7 +97,7 @@ export default function TitleSearchPalette() {
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="搜会话标题或专家名…"
+            placeholder="搜标题/专家名，支持拼音首字母（如 zw）…"
             onKeyDown={(e) => {
               if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                 e.preventDefault();
@@ -126,7 +144,7 @@ export default function TitleSearchPalette() {
               >
                 {entry.session.pinned ? <span aria-label="置顶">📌</span> : null}
                 <span className={styles.recentTitle}>
-                  {entry.session.name}
+                  {highlight(entry.session.name, query)}
                 </span>
                 {entry.session.turnActive ? (
                   <span className={cx(styles.badge, styles.badgeRun)}>
@@ -138,6 +156,9 @@ export default function TitleSearchPalette() {
                   </span>
                 ) : null}
                 <span className={styles.agentTag}>{entry.agentName}</span>
+                <span className={styles.recentMeta}>
+                  {fmtTime(entry.session.updatedAt)}
+                </span>
               </button>
             ))
           )}

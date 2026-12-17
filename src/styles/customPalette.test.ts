@@ -119,3 +119,14 @@ describe("customPaletteCssVars", () => {
     expect(dark).toContain("--fn-sidebar-item-active-text:");
   });
 });
+
+describe("customPaletteCssVars 背景派生 (v1.1.0)", () => {
+  it("深/浅都带同色相背景与侧栏变量", () => {
+    for (const dark of [false, true]) {
+      const css = customPaletteCssVars("#d97706", dark);
+      expect(css).toContain("--fn-bg-layout:");
+      expect(css).toContain("--fn-sidebar-bg:");
+      expect(css).toContain("--fn-bg-container:");
+    }
+  });
+});
