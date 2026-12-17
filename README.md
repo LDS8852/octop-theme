@@ -25,6 +25,8 @@
 
 ![Octop Lite Full 深色界面：跨专家最近会话与全局新建会话](docs/screenshots/recent-sessions.jpg)
 
+![全局新建会话：先选专家再建会话（专家描述已打码）](docs/screenshots/new-chat-picker.jpg)
+
 其余全部与官方一致：对话、专家（含新建/编辑/市场/团队）、自动化、
 Token 统计、个性化（技能/记忆/通道/连接器/知识图谱/技能包）、
 工作台、远程桌面/手机、ACP、云端协同、管理（用户/模型/存储/插件/
