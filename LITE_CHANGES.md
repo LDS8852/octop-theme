@@ -44,3 +44,13 @@
 专家置顶、专家排序模式、隐藏专家、侧栏自定义导航、会话标题搜索
 （侧栏搜索框，含跨专家目录拉取）、经典布局仅展开当前专家——均为
 官方现有能力，Lite 直接沿用。
+
+## v1.0.1 修复：主题上传 422（官方 bug）
+
+| 文件 | 改动 | 目的 |
+|---|---|---|
+| `src/api/modules/themes.ts` | `upload()` 改用 `requestUpload()` 发送 FormData（原用 `request()`） | 官方 bug：`request()` 的 `buildHeaders` 写死 `Content-Type: application/json`，覆盖 multipart boundary，后端 FastAPI 解析不到 `file` 字段返回 422；`requestUpload` 走 `buildAuthHeaders` 不设 Content-Type，与 backup/auth 等上传一致。返回类型与错误处理（ApiResponseError、token 续期）与 `request()` 一致，调用方 ThemesPanel 无需改动 |
+
+升级合并时若官方已修复此问题，以官方实现为准，删除本条改动即可。
+注意：此修复只在装上 Lite 后生效；首次安装仍受官方默认主题 bug 影响，
+需手动解压到 `~/.octop/themes/octop-lite-full/` 或 curl 上传（见 README）。

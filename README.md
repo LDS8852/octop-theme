@@ -4,7 +4,7 @@
 原样保留，叠加针对「专家多、会话多」的 Lite 导航增强。
 
 - 上游基线：TencentCloud/Octop `dashboard/` @ `b734aac`（v1.0.3b12）
-- 主题 id：`octop-lite-full`，版本 1.0.0，要求 Octop ≥ v1.0.3b12
+- 主题 id：`octop-lite-full`，版本 1.0.1，要求 Octop ≥ v1.0.3b12
 
 ## 与官方默认主题的差异
 
@@ -31,6 +31,13 @@ SSO）、初始化向导、邀请与分享页。
 1. Octop 升到 **v1.0.3b12+**，先在默认主题确认正常。
 2. 管理员登录 → 应用设置 → 主题 → 上传 `octop-lite-full.zip`
    → 对 Octop Lite Full 点「使用」→ 刷新页面。
+   **注意**：官方 v1.0.3b12 默认主题的上传有 bug（前端把 multipart
+   请求的 Content-Type 写死成 application/json，后端返回 422），
+   首次安装若上传报 422，改用手动方式：把 ZIP 解压到
+   `~/.octop/themes/octop-lite-full/`（含 theme.json 与 dist/），
+   刷新主题页后点「使用」；或用 curl 带管理员 token POST 到
+   `/api/admin/themes/upload`（multipart 字段名 `file`）。
+   本主题已修复该 bug，装上 Lite 后在主题页上传恢复正常。
 3. 验证：登录、专家列表、打开旧会话、发消息、审批卡、Ctrl+K、
    侧栏最近会话、手机浏览器打开、切回默认主题再切回来。
 
@@ -71,6 +78,9 @@ public 静态资源），ZIP 约 36 MB，在官方主题限制内
 
 ## 已知限制
 
+- 官方 v1.0.3b12 默认主题上传主题 ZIP 返回 422（官方前端 bug，
+  本主题已修复）；首次安装需手动解压到 themes 目录或 curl 上传，
+  见「安装」第 2 步。装上 Lite 后上传功能恢复正常。
 - 未在真实 Octop 实例联调（构建与单测已通过，见下）；首次安装请按
   上面清单验证，重点看最近会话与 Ctrl+K 的数据拉取。
 - Web Push / PWA 离线不可用（禁用 SW，见差异 5）。

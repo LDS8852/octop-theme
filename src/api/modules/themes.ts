@@ -1,5 +1,5 @@
 import { getApiUrl } from "../config";
-import { getAuthToken, request } from "../request";
+import { getAuthToken, request, requestUpload } from "../request";
 
 export interface ThemeItemView {
   id: string;
@@ -35,10 +35,11 @@ export const themesApi = {
   upload: (file: File) => {
     const formData = new FormData();
     formData.append("file", file);
-    return request<ThemeItemView>("/admin/themes/upload", {
-      method: "POST",
-      body: formData,
-    });
+    // Lite 修复官方 bug：不能用 request() 发 FormData——其 buildHeaders
+    // 写死 Content-Type: application/json，会覆盖 multipart boundary，
+    // 后端解析不到 file 字段返回 422。requestUpload 不设 Content-Type，
+    // 由浏览器带 boundary，与 backup/auth 等上传一致。
+    return requestUpload<ThemeItemView>("/admin/themes/upload", formData);
   },
   remove: (themeId: string) =>
     request<ThemesListView>(`/admin/themes/${encodeURIComponent(themeId)}`, {
