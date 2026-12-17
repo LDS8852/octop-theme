@@ -34,6 +34,19 @@ describe("mergeCrossExpertSessions", () => {
     expect(merged.map((e) => e.session.id)).toEqual(["3", "2", "1"]);
   });
 
+  it("按最新更新时间排序：旧创建但刚续聊的会话排在新创建旧更新之前", () => {
+    const merged = mergeCrossExpertSessions([
+      entry("new-created", "昨天新建、昨天用完", "专家A", "2026-12-16T09:00:00Z"),
+      entry("old-created", "上周创建、刚刚续聊", "专家B", "2026-12-17T17:00:00Z"),
+      entry("pinned-old", "置顶旧会话", "专家A", "2026-12-01T10:00:00Z", true),
+    ]);
+    expect(merged.map((e) => e.session.id)).toEqual([
+      "pinned-old",
+      "old-created",
+      "new-created",
+    ]);
+  });
+
   it("无更新时间的会话排最后", () => {
     const merged = mergeCrossExpertSessions([
       entry("1", "空会话", "专家A", null),

@@ -52,6 +52,15 @@ interface CacheEntry {
 }
 const cache = new Map<string, CacheEntry>();
 const CACHE_TTL_MS = 20_000;
+/** 页面可见时轮询间隔：保证用过的旧会话及时按 last_active 升到前面。 */
+const POLL_MS = 20_000;
+const INVALIDATE_EVENT = "octop-lite:recent-sessions-invalidate";
+
+/** 新建会话等关键事件后失效缓存，触发最近会话立即刷新。 */
+export function invalidateCrossExpertSessions() {
+  cache.clear();
+  window.dispatchEvent(new Event(INVALIDATE_EVENT));
+}
 
 /**
  * 并行拉取所有可聊天专家的会话并合并。enabled 为 false 时不发请求
@@ -76,13 +85,33 @@ export function useCrossExpertSessions(
   );
   const [entries, setEntries] = useState<CrossExpertSession[]>([]);
   const [loading, setLoading] = useState(false);
+  const [tick, setTick] = useState(0);
   const requestRef = useRef(0);
+
+  // 刷新机制：20s 轮询（仅页面可见）+ 窗口聚焦/切回可见 + 失效事件。
+  // 此前只在挂载时拉一次，旧会话续聊后顺序永不更新（看似按创建时间排）。
+  useEffect(() => {
+    if (!enabled) return;
+    const refresh = () => {
+      if (document.visibilityState === "visible") setTick((v) => v + 1);
+    };
+    const timer = window.setInterval(refresh, POLL_MS);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener(INVALIDATE_EVENT, refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener(INVALIDATE_EVENT, refresh);
+    };
+  }, [enabled]);
 
   useEffect(() => {
     if (!enabled || !agentKey) return;
     const cacheKey = `${agentKey}|${limitPerAgent}`;
     const hit = cache.get(cacheKey);
-    if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
+    if (tick === 0 && hit && Date.now() - hit.at < CACHE_TTL_MS) {
       setEntries(hit.data);
       return;
     }
@@ -114,7 +143,7 @@ export function useCrossExpertSessions(
     };
     // readyAgents 已由 agentKey 概括，避免 agents 数组引用变化重复拉取
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [agentKey, limitPerAgent, enabled]);
+  }, [agentKey, limitPerAgent, enabled, tick]);
 
   return { entries, loading };
 }

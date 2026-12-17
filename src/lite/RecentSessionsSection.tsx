@@ -10,7 +10,7 @@ import { useCrossExpertSessions } from "./crossExpertSessions";
 import styles from "./lite.module.less";
 
 const OPEN_KEY = "octop-lite:recent-open";
-const SHOW_COUNT = 10;
+const SHOW_COUNT = 20;
 
 function fmtTime(iso: string | null): string {
   if (!iso) return "";

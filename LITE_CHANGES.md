@@ -106,3 +106,20 @@
   `@container` 查询自动隐藏右侧 `Ctrl+Shift+O` 快捷键提示，宽时
   正常显示（`src/lite/NewChatPicker.tsx`、`lite.module.less`）。
   经典+极简布局同享此组件；移动端原有隐藏提示规则不变。
+
+## v1.0.6（2026-12-17，用户实测反馈）
+
+- 最近会话排序/刷新：排序字段映射无误（`toSession.updatedAt` =
+  API `last_active`，空会话才用 `created_at`），根因是此前只在挂载时
+  拉一次、无轮询，续聊旧会话后顺序永不更新，看似按创建时间排。
+  `useCrossExpertSessions` 新增刷新机制：20s 轮询（仅页面可见）+
+  窗口聚焦/切回可见刷新 + `invalidateCrossExpertSessions()` 失效事件
+  （新建会话时触发）；置顶优先、其余按 `last_active` 降序不变，
+  单测补「旧创建刚续聊排在新创建旧更新之前」。
+- 最近会话展示 10 → 20 条（`SHOW_COUNT`，每专家取 30 不变）。
+- 全局新建会话选专家后不自动展开该专家记录：新增
+  `src/lite/suppressAgentExpand.ts` 抑制标记，经典布局
+  `expandedAgentId` 命中抑制时返回 null（手动点专家行清除抑制、
+  点当前专家只展开不跳转），极简布局强制打开当前专家 effect
+  命中抑制时改为保持折叠（手动 toggle/点专家清除抑制）。
+  最近会话点击跳转行为不变。

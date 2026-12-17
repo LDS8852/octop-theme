@@ -40,6 +40,10 @@ import { onSessionEvent } from "../hooks/chatStore";
 import { useExpertSessionCatalog } from "../hooks/useExpertSessionCatalog";
 import RecentSessionsSection from "../../../lite/RecentSessionsSection";
 import NewChatPicker from "../../../lite/NewChatPicker";
+import {
+  clearSuppressAgentExpand,
+  useSuppressedAgentId,
+} from "../../../lite/suppressAgentExpand";
 import { useHiddenSharedExperts } from "../hooks/useHiddenSharedExperts";
 import HiddenExpertsToggle from "./HiddenExpertsToggle";
 import { useExpertSort } from "../hooks/useExpertSort";
@@ -518,8 +522,20 @@ export default function MinimalAgentSessionNav({
   }, [agents, activeAgentId]);
 
   // Ensure the active expert folder stays open.
+  // Octop Lite: 全局新建会话抑制展开时不强制打开，并保持折叠。
+  const suppressedAgentId = useSuppressedAgentId();
   useEffect(() => {
     if (!activeAgentId) return;
+    if (activeAgentId === suppressedAgentId) {
+      setCollapsedFolders((prev) => {
+        if (prev.has(activeAgentId)) return prev;
+        const next = new Set(prev);
+        next.add(activeAgentId);
+        saveCollapsedFolders(next);
+        return next;
+      });
+      return;
+    }
     setCollapsedFolders((prev) => {
       if (!prev.has(activeAgentId)) return prev;
       const next = new Set(prev);
@@ -527,9 +543,10 @@ export default function MinimalAgentSessionNav({
       saveCollapsedFolders(next);
       return next;
     });
-  }, [activeAgentId]);
+  }, [activeAgentId, suppressedAgentId]);
 
   const toggleFolder = useCallback((agentId: string) => {
+    clearSuppressAgentExpand(agentId);
     setCollapsedFolders((prev) => {
       const next = new Set(prev);
       if (next.has(agentId)) next.delete(agentId);
@@ -541,6 +558,7 @@ export default function MinimalAgentSessionNav({
 
   const openFolderAndSelect = useCallback(
     (agentId: string) => {
+      clearSuppressAgentExpand(agentId);
       setCollapsedFolders((prev) => {
         if (!prev.has(agentId)) return prev;
         const next = new Set(prev);

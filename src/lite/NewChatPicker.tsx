@@ -9,6 +9,8 @@ import type { OctopAgent } from "../context/AgentContext";
 import { ExpertIcon } from "../pages/Experts/components/iconForName";
 import { isAgentChatReady } from "../utils/agentError";
 import styles from "./lite.module.less";
+import { invalidateCrossExpertSessions } from "./crossExpertSessions";
+import { suppressAgentExpand } from "./suppressAgentExpand";
 
 interface Props {
   agents: OctopAgent[];
@@ -75,7 +77,10 @@ export default function NewChatPicker({ agents, onNewChat, inline }: Props) {
   const pick = (agent: OctopAgent | undefined) => {
     if (!agent) return;
     setOpen(false);
+    // Octop Lite: 只跳新会话，不自动展开该专家记录；并刷新最近会话
+    suppressAgentExpand(agent.agent_id);
     onNewChat(agent.agent_id);
+    invalidateCrossExpertSessions();
   };
 
   return (

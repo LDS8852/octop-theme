@@ -61,6 +61,10 @@ import { sortExpertsByPin } from "../utils/pinnedExpertsPrefs";
 import RecentSessionsSection from "../../../lite/RecentSessionsSection";
 import NewChatPicker from "../../../lite/NewChatPicker";
 import {
+  clearSuppressAgentExpand,
+  useSuppressedAgentId,
+} from "../../../lite/suppressAgentExpand";
+import {
   initialChatNavScope,
   matchesChatNavScope,
   type ChatNavScope,
@@ -686,7 +690,10 @@ export default function SessionList({
     );
   }, [agents, filterVisible, pinnedIds, navScope, sortMode]);
 
+  // Octop Lite: 全局新建会话后不自动展开该专家记录（手动点专家行恢复）
+  const suppressedAgentId = useSuppressedAgentId();
   const expandedAgentId = useMemo(() => {
+    if (activeAgentId && activeAgentId === suppressedAgentId) return null;
     const activeInScope = sortedAgents.some(
       (agent) => agent.agent_id === activeAgentId,
     );
@@ -694,7 +701,7 @@ export default function SessionList({
     // Browsing another tab keeps the open chat; don't expand a stranger.
     if (activeAgentId) return null;
     return sortedAgents[0]?.agent_id ?? null;
-  }, [activeAgentId, sortedAgents]);
+  }, [activeAgentId, sortedAgents, suppressedAgentId]);
   const searching = searchQuery.trim().length > 0;
   const fetchAllRequestedRef = useRef(false);
   useEffect(() => {
@@ -876,7 +883,10 @@ export default function SessionList({
       <InactiveAgentRow
         key={agent.agent_id}
         agent={agent}
-        onSelect={() => onAgentSelect(agent.agent_id)}
+        onSelect={() => {
+          clearSuppressAgentExpand(agent.agent_id);
+          if (!isActive) onAgentSelect(agent.agent_id);
+        }}
         onNewChat={() => onNewChat(agent.agent_id)}
         onHide={
           !hiddenRow && canHide(agent) ? () => hide(agent.agent_id) : undefined
