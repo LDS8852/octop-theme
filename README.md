@@ -4,7 +4,7 @@
 原样保留，叠加针对「专家多、会话多」的 Lite 导航增强。
 
 - 上游基线：TencentCloud/Octop `dashboard/` @ `b734aac`（v1.0.3b12）
-- 主题 id：`octop-lite-full`，版本 1.1.0，要求 Octop ≥ v1.0.3b12
+- 主题 id：`octop-lite-full`，版本 1.1.1，要求 Octop ≥ v1.0.3b12
 
 ## 与官方默认主题的差异
 
@@ -97,7 +97,7 @@ public 静态资源），ZIP 约 36 MB，在官方主题限制内
 - 官方 v1.0.3b12 默认主题上传主题 ZIP 返回 422（官方前端 bug，
   本主题已修复）；首次安装需手动解压到 themes 目录或 curl 上传，
   见「安装」第 2 步。装上 Lite 后上传功能恢复正常。
-- 已在作者的 fnOS NAS 真实 Octop 实例上日常使用（v1.1.0）；
+- 已在作者的 fnOS NAS 真实 Octop 实例上日常使用（v1.1.1）；
   首次安装仍建议按上面清单验证，重点看最近会话与 Ctrl+K 的数据拉取。
 - Web Push / PWA 离线不可用（禁用 SW，见差异 6）。
 - 标题搜索只搜标题与专家名，正文搜索待后续本地索引版本。

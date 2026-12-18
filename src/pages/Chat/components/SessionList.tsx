@@ -59,6 +59,7 @@ import {
 } from "../utils/navSessionSearch";
 import { sortExpertsByPin } from "../utils/pinnedExpertsPrefs";
 import RecentSessionsSection from "../../../lite/RecentSessionsSection";
+import StatusCenter from "../../../lite/StatusCenter";
 import {
   NewGroupModal,
   useLiteMenuItems,
@@ -980,6 +981,10 @@ export default function SessionList({
         <ExpertSortMenu mode={sortMode} onChange={setSortMode} />
       </div>
       <ChatNavDrawerHost scope={navCreate.scope} onClose={navCreate.close} />
+      {/* Octop Lite: 运行状态中心常驻固定区，不随下方列表滚动消失 */}
+      <div className={styles.liteStatusWrap}>
+        <StatusCenter agents={agents} onSelect={onSelect} />
+      </div>
 
       <div className={styles.sessionItems}>
         {/* Octop Lite: 最近会话与专家列表一体滚动（最近会话内含独立小滚动） */}

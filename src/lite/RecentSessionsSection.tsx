@@ -1,6 +1,7 @@
 /**
- * Octop Lite 增强：运行状态中心 + 跨专家「最近会话」+ 分组/归档区。
- * 挂在聊天侧栏（经典 SessionList / 极简 MinimalAgentSessionNav）顶部，
+ * Octop Lite 增强：跨专家「最近会话」+ 分组/归档区。
+ * 挂在聊天侧栏（经典 SessionList / 极简 MinimalAgentSessionNav）滚动区顶部，
+ * 与专家列表一体滚动；运行状态中心已拆为 StatusCenter 常驻固定区。
  * 数据复用 crossExpertSessions 轮询，不新增请求。
  */
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -9,7 +10,6 @@ import type { OctopAgent } from "../context/AgentContext";
 import { octopThreadsApi } from "../api/modules/octopThreads";
 import {
   invalidateCrossExpertSessions,
-  summarizeStatus,
   useCrossExpertSessions,
   type CrossExpertSession,
 } from "./crossExpertSessions";
@@ -70,7 +70,6 @@ export default function RecentSessionsSection({
       return true;
     }
   });
-  const [statusOpen, setStatusOpen] = useState(false);
   const [groupsOpen, setGroupsOpen] = useState(true);
   const [archiveOpen, setArchiveOpen] = useState(false);
   const groupsState = useSessionGroups();
@@ -146,7 +145,6 @@ export default function RecentSessionsSection({
     persistHeight(next);
   };
 
-  const status = useMemo(() => summarizeStatus(entries), [entries]);
   const visibleEntries = useMemo(
     () =>
       entries.filter(
@@ -238,76 +236,8 @@ export default function RecentSessionsSection({
     );
   };
 
-  const statusTotal =
-    status.running.length + status.awaiting.length + status.unread.length;
-  const statusList = [
-    ...status.awaiting.map((e) => ({ entry: e, label: "待确认" })),
-    ...status.running.map((e) => ({ entry: e, label: "生成中" })),
-    ...status.unread
-      .filter((e) => !e.session.turnActive && !e.session.awaitingUser)
-      .map((e) => ({ entry: e, label: "未读" })),
-  ];
-
   return (
     <>
-      {statusTotal > 0 ? (
-        <div className={styles.statusBar} data-testid="lite-status-center">
-          <button
-            type="button"
-            className={styles.statusBarHead}
-            onClick={() => {
-              if (status.awaiting.length === 1) {
-                const e = status.awaiting[0];
-                onSelect(e.session.id, e.agentId);
-              } else {
-                setStatusOpen((v) => !v);
-              }
-            }}
-            aria-expanded={statusOpen}
-          >
-            {status.awaiting.length > 0 ? (
-              <span className={cx(styles.badge, styles.badgeWait)}>
-                待确认 {status.awaiting.length}
-              </span>
-            ) : null}
-            {status.running.length > 0 ? (
-              <span className={cx(styles.badge, styles.badgeRun)}>
-                运行中 {status.running.length}
-              </span>
-            ) : null}
-            {status.unreadTotal > 0 ? (
-              <span className={styles.statusUnread}>
-                未读 {status.unreadTotal}
-              </span>
-            ) : null}
-            <span className={styles.chev}>{statusOpen ? "▾" : "▸"}</span>
-          </button>
-          {statusOpen
-            ? statusList.map(({ entry, label }) => (
-                <button
-                  type="button"
-                  key={`${entry.agentId}:${entry.session.id}`}
-                  className={styles.statusRow}
-                  onClick={() => onSelect(entry.session.id, entry.agentId)}
-                >
-                  <span
-                    className={cx(
-                      styles.badge,
-                      label === "待确认" ? styles.badgeWait : styles.badgeRun,
-                    )}
-                  >
-                    {label}
-                  </span>
-                  <span className={styles.recentTitle}>
-                    {entry.session.name}
-                  </span>
-                  <span className={styles.agentTag}>{entry.agentName}</span>
-                </button>
-              ))
-            : null}
-        </div>
-      ) : null}
-
       <div
         ref={sectionRef}
         className={cx(styles.recentSection, dragging && styles.recentDragging)}

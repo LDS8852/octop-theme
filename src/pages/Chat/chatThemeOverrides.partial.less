@@ -194,6 +194,20 @@
   }
 }
 
+/* Octop Lite: 运行状态中心固定区包裹（经典布局与新建会话行右对齐） */
+.liteStatusWrap {
+  flex-shrink: 0;
+  margin-right: 12px;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.minimalAgentNav .liteStatusWrap {
+  margin: 0 4px;
+}
+
 /* Octop Lite: 最近会话 + 专家列表一体滚动区 */
 .liteScrollArea {
   flex: 1;

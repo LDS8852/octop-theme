@@ -73,7 +73,9 @@ interface CacheEntry {
   data: CrossExpertSession[];
 }
 const cache = new Map<string, CacheEntry>();
-const CACHE_TTL_MS = 20_000;
+/** 在途请求去重：StatusCenter 与 RecentSessionsSection 双实例共用一次拉取。 */
+const inFlight = new Map<string, Promise<CrossExpertSession[]>>();
+const CACHE_TTL_MS = 15_000;
 /** 页面可见时轮询间隔：保证用过的旧会话及时按 last_active 升到前面。 */
 const POLL_MS = 20_000;
 const INVALIDATE_EVENT = "octop-lite:recent-sessions-invalidate";
@@ -81,6 +83,7 @@ const INVALIDATE_EVENT = "octop-lite:recent-sessions-invalidate";
 /** 新建会话等关键事件后失效缓存，触发最近会话立即刷新。 */
 export function invalidateCrossExpertSessions() {
   cache.clear();
+  inFlight.clear();
   window.dispatchEvent(new Event(INVALIDATE_EVENT));
 }
 
@@ -133,30 +136,41 @@ export function useCrossExpertSessions(
     if (!enabled || !agentKey) return;
     const cacheKey = `${agentKey}|${limitPerAgent}`;
     const hit = cache.get(cacheKey);
-    if (tick === 0 && hit && Date.now() - hit.at < CACHE_TTL_MS) {
+    // 双实例（StatusCenter + RecentSessionsSection）共用缓存：任一实例刚
+    // 拉取过，另一实例的轮询/聚焦刷新直接命中，不重复发请求。轮询间隔
+    // 20s > TTL 15s，正常轮询仍会刷新到新数据。
+    if (hit && Date.now() - hit.at < CACHE_TTL_MS) {
       setEntries(hit.data);
       return;
     }
     const request = ++requestRef.current;
     setLoading(true);
-    const nameById = new Map(readyAgents.map((a) => [a.agent_id, a.name]));
-    void Promise.all(
-      agentKey.split(",").map(async (agentId) => {
-        try {
-          const rows = await octopThreadsApi.list(agentId, limitPerAgent);
-          return rows.map((row) => ({
-            session: toSession(row),
-            agentId,
-            agentName: nameById.get(agentId) ?? agentId,
-          }));
-        } catch {
-          return [] as CrossExpertSession[];
-        }
-      }),
-    ).then((lists) => {
+    let pending = inFlight.get(cacheKey);
+    if (!pending) {
+      const nameById = new Map(readyAgents.map((a) => [a.agent_id, a.name]));
+      pending = Promise.all(
+        agentKey.split(",").map(async (agentId) => {
+          try {
+            const rows = await octopThreadsApi.list(agentId, limitPerAgent);
+            return rows.map((row) => ({
+              session: toSession(row),
+              agentId,
+              agentName: nameById.get(agentId) ?? agentId,
+            }));
+          } catch {
+            return [] as CrossExpertSession[];
+          }
+        }),
+      ).then((lists) => {
+        const merged = mergeCrossExpertSessions(lists.flat());
+        cache.set(cacheKey, { at: Date.now(), data: merged });
+        inFlight.delete(cacheKey);
+        return merged;
+      });
+      inFlight.set(cacheKey, pending);
+    }
+    void pending.then((merged) => {
       if (requestRef.current !== request) return;
-      const merged = mergeCrossExpertSessions(lists.flat());
-      cache.set(cacheKey, { at: Date.now(), data: merged });
       setEntries(merged);
       setLoading(false);
     });

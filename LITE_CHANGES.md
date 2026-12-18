@@ -11,6 +11,7 @@
 |---|---|
 | `src/lite/crossExpertSessions.ts` | 跨专家会话聚合：并行拉各专家 threads、置顶优先+最近活跃合并、标题过滤、20s 缓存 hook |
 | `src/lite/RecentSessionsSection.tsx` | 跨专家「最近会话」混合列表（专家标签、置顶/未读/生成中/待确认、点开直达） |
+| `src/lite/StatusCenter.tsx` | 运行状态中心状态条（固定区常驻，v1.1.1 从 RecentSessionsSection 拆出） |
 | `src/lite/NewChatPicker.tsx` | 全局「新建会话」按钮 + 专家选择弹层（v1.0.3） |
 | `src/lite/TitleSearchPalette.tsx` | Ctrl/Cmd+K 全局标题搜索面板（标题+专家名，键盘选择打开） |
 | `src/lite/lite.module.less` | 上述组件样式，全部走官方 `--fn-*` 变量 |
@@ -123,6 +124,16 @@
   点当前专家只展开不跳转），极简布局强制打开当前专家 effect
   命中抑制时改为保持折叠（手动 toggle/点专家清除抑制）。
   最近会话点击跳转行为不变。
+
+## v1.1.1（2026-12-18，用户实测反馈）
+
+- **运行状态中心常驻固定区**：v1.1.0 状态条渲染在滚动区内
+  （`RecentSessionsSection` 顶部），滚动后被顶出视野。拆为独立
+  组件 `src/lite/StatusCenter.tsx`，由经典 `SessionList` 与极简
+  `MinimalAgentSessionNav` 在新建会话按钮行下方、滚动区上方
+  渲染，常驻可见；无状态仍不占位，点击行为不变（单待确认
+  直达、多条展开清单）。`useCrossExpertSessions` 增加共享缓存
+  命中（TTL 15s < 轮询 20s）与在途请求去重，双实例不重复请求。
 
 ## v1.1.0（2026-12-17）
 
