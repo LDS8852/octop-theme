@@ -1,4 +1,5 @@
 /** localStorage preference: experts the current user has hidden from chat lists. */
+import { notifyLiteSettingsChanged } from "../../../lite/settingsSyncBus";
 
 export const HIDDEN_SHARED_EXPERTS_STORAGE_KEY = "octop:hidden-shared-experts";
 
@@ -46,6 +47,7 @@ export function writeHiddenExpertIds(
   } catch {
     // quota / private mode
   }
+  notifyLiteSettingsChanged();
 }
 
 export function hideExpertId(

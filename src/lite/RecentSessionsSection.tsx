@@ -4,7 +4,7 @@
  * 与专家列表一体滚动；运行状态中心已拆为 StatusCenter 常驻固定区。
  * 数据复用 crossExpertSessions 轮询，不新增请求。
  */
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import cx from "classnames";
 import type { OctopAgent } from "../context/AgentContext";
 import { octopThreadsApi } from "../api/modules/octopThreads";
@@ -25,6 +25,10 @@ import {
   type SessionRef,
 } from "./sessionGroups";
 import { SessionLiteMenuButton } from "./SessionLiteMenu";
+import {
+  LITE_SETTINGS_APPLIED_EVENT,
+  notifyLiteSettingsChanged,
+} from "./settingsSyncBus";
 import styles from "./lite.module.less";
 
 const OPEN_KEY = "octop-lite:recent-open";
@@ -100,6 +104,26 @@ export default function RecentSessionsSection({
     } catch {
       /* ignore */
     }
+    notifyLiteSettingsChanged();
+  }, []);
+
+  // 服务端设置快照应用后重读高度
+  useEffect(() => {
+    const refresh = () => {
+      try {
+        setHeight(
+          parseRecentHeight(
+            localStorage.getItem(RECENT_HEIGHT_KEY),
+            window.innerHeight,
+          ),
+        );
+      } catch {
+        /* ignore */
+      }
+    };
+    window.addEventListener(LITE_SETTINGS_APPLIED_EVENT, refresh);
+    return () =>
+      window.removeEventListener(LITE_SETTINGS_APPLIED_EVENT, refresh);
   }, []);
 
   const onGripPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {

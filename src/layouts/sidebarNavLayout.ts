@@ -1,4 +1,5 @@
 import type { NavItem, NavSection } from "./sidebarNav";
+import { isLiteSettingsKey } from "../lite/settingsSyncBus";
 import {
   SIDEBAR_NAV_KEYS,
   builtinNavGroupLabelKey,
@@ -87,6 +88,9 @@ export function editorFromCatalog(
   if (!layout) return base;
 
   const catalogKeys = new Set(defaultKeyOrder(base));
+  // Octop Lite: layout 里只有 lite: 设置条目（借道同步）时等同未自定义，
+  // 否则未出现的 catalog key 会被误判为全部隐藏。
+  if (!layout.items.some((item) => catalogKeys.has(item.key))) return base;
   const groups: SidebarNavGroup[] = [];
   const groupIds = new Set<string>();
   for (const group of layout.groups) {
@@ -147,7 +151,10 @@ export function preservedPlacements(
   if (!layout) return [];
   const visible = new Set(catalogItems(sections).keys());
   return layout.items.filter(
-    (item) => NAV_KEY_SET.has(item.key) && !visible.has(item.key),
+    (item) =>
+      // Octop Lite: lite: 设置条目（借道同步）保存导航时必须保留
+      isLiteSettingsKey(item.key) ||
+      (NAV_KEY_SET.has(item.key) && !visible.has(item.key)),
   );
 }
 
@@ -198,6 +205,8 @@ export function sectionsFromLayout(
 ): NavSection[] {
   if (!layout) return sections;
   const byKey = catalogItems(sections);
+  // Octop Lite: 只有 lite: 设置条目的 layout 等同未自定义导航
+  if (!layout.items.some((item) => byKey.has(item.key))) return sections;
   const editor = editorFromCatalog(sections, layout);
   const result: NavSection[] = [];
   const ungrouped = editor.ungrouped

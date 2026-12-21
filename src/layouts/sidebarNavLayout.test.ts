@@ -7,6 +7,7 @@ import {
   editorFromCatalog,
   layoutFromEditor,
   placeItem,
+  preservedPlacements,
   sectionsFromLayout,
   visibleEditorGroups,
 } from "./sidebarNavLayout";
@@ -155,5 +156,38 @@ describe("sidebarNavLayout", () => {
     expect(editor.groups.at(-1)?.name).toBe("常用");
     const applied = sectionsFromLayout(catalog(), layoutFromEditor(editor));
     expect(applied.some((section) => section.id === "c_aabbccdd")).toBe(false);
+  });
+});
+
+describe("sidebarNavLayout lite: 设置条目（借道同步）", () => {
+  const liteItems = [
+    { key: "lite:sync:v1:0:2:AAAA", hidden: true },
+    { key: "lite:sync:v1:1:2:BBBB", hidden: true },
+  ];
+
+  it("只有 lite 条目的 layout 按默认导航渲染", () => {
+    const sections = catalog();
+    const layout = { groups: [], items: liteItems };
+    expect(sectionsFromLayout(sections, layout)).toBe(sections);
+    const editor = editorFromCatalog(sections, layout);
+    expect(editor.hidden).toEqual([]);
+    expect(editor.ungrouped).toContain("chat");
+  });
+
+  it("preservedPlacements 保留 lite 条目，layoutFromEditor 带回", () => {
+    const sections = catalog();
+    const layout = {
+      groups: [],
+      items: [{ key: "chat" }, ...liteItems],
+    };
+    const preserved = preservedPlacements(layout, sections);
+    expect(preserved).toEqual(liteItems);
+    const saved = layoutFromEditor(
+      editorFromCatalog(sections, layout),
+      preserved,
+    );
+    expect(saved.items.filter((i) => i.key.startsWith("lite:"))).toEqual(
+      liteItems,
+    );
   });
 });

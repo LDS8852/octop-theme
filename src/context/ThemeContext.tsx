@@ -21,6 +21,7 @@ import {
   normalizeHexColor,
   type ThemePalette,
 } from "../styles/themePalettes";
+import { LITE_SETTINGS_APPLIED_EVENT } from "../lite/settingsSyncBus";
 
 export type { ThemePreference };
 
@@ -118,6 +119,21 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setPreferenceState(stored.preference);
     setPaletteState(stored.palette);
     setCustomColorState(stored.customColor ?? "");
+  }, []);
+
+  // Octop Lite: 服务端设置快照应用后重读当前用户配色
+  useEffect(() => {
+    const refresh = () => {
+      const userId = userIdRef.current;
+      if (userId === null) return;
+      const stored = readStoredAppearance(userId);
+      setPreferenceState(stored.preference);
+      setPaletteState(stored.palette);
+      setCustomColorState(stored.customColor ?? "");
+    };
+    window.addEventListener(LITE_SETTINGS_APPLIED_EVENT, refresh);
+    return () =>
+      window.removeEventListener(LITE_SETTINGS_APPLIED_EVENT, refresh);
   }, []);
 
   // Listen for system color scheme changes when preference is "system"

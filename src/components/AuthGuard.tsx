@@ -6,6 +6,7 @@ import { applyUserLocale } from "../utils/locale";
 import { isNetworkFetchError } from "../utils/networkError";
 import { CurrentUserProvider } from "../hooks/useCurrentUser";
 import { useTheme } from "../context/ThemeContext";
+import { initSettingsSync } from "../lite/settingsSync";
 import BootOfflinePanel from "./BootOfflinePanel";
 import BrandLoading from "./BrandLoading";
 
@@ -48,6 +49,10 @@ export default function AuthGuard({ children }: AuthGuardProps) {
     bindUser(user?.id ?? null);
     return () => bindUser(null);
   }, [user?.id, bindUser]);
+  // Octop Lite: 登录后启动主题设置跨浏览器同步
+  useEffect(() => {
+    initSettingsSync(user?.id ?? null);
+  }, [user?.id]);
   const [offline, setOffline] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
 

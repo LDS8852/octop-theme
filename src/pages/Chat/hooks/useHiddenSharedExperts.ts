@@ -5,6 +5,7 @@ import {
   readHiddenExpertIds,
   unhideExpertId,
 } from "../utils/hiddenExpertsPrefs";
+import { LITE_SETTINGS_APPLIED_EVENT } from "../../../lite/settingsSyncBus";
 
 type ExpertLike = {
   agent_id: string;
@@ -21,6 +22,14 @@ export function useHiddenSharedExperts() {
 
   useEffect(() => {
     setHiddenIds(readHiddenExpertIds(userId));
+  }, [userId]);
+
+  // Octop Lite: 服务端设置快照应用后重读隐藏专家
+  useEffect(() => {
+    const refresh = () => setHiddenIds(readHiddenExpertIds(userId));
+    window.addEventListener(LITE_SETTINGS_APPLIED_EVENT, refresh);
+    return () =>
+      window.removeEventListener(LITE_SETTINGS_APPLIED_EVENT, refresh);
   }, [userId]);
 
   const hide = useCallback(

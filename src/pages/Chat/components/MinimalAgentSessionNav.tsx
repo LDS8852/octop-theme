@@ -47,6 +47,11 @@ import {
 import type { SessionRef } from "../../../lite/sessionGroups";
 import NewChatPicker from "../../../lite/NewChatPicker";
 import {
+  FOLDER_COLLAPSED_KEY,
+  LITE_SETTINGS_APPLIED_EVENT,
+  notifyLiteSettingsChanged,
+} from "../../../lite/settingsSyncBus";
+import {
   clearSuppressAgentExpand,
   useSuppressedAgentId,
 } from "../../../lite/suppressAgentExpand";
@@ -109,8 +114,6 @@ async function fetchAgentPreview(
   };
 }
 
-const FOLDER_COLLAPSED_KEY = "octop:minimal-agent-folders-collapsed";
-
 function loadCollapsedFolders(): Set<string> {
   try {
     const raw = localStorage.getItem(FOLDER_COLLAPSED_KEY);
@@ -131,6 +134,7 @@ function saveCollapsedFolders(collapsed: Set<string>) {
   } catch {
     /* ignore */
   }
+  notifyLiteSettingsChanged();
 }
 
 interface MinimalAgentSessionNavProps {
@@ -434,6 +438,13 @@ export default function MinimalAgentSessionNav({
   const [collapsedFolders, setCollapsedFolders] = useState<Set<string>>(() =>
     loadCollapsedFolders(),
   );
+  // Octop Lite: 服务端设置快照应用后重读折叠偏好
+  useEffect(() => {
+    const refresh = () => setCollapsedFolders(loadCollapsedFolders());
+    window.addEventListener(LITE_SETTINGS_APPLIED_EVENT, refresh);
+    return () =>
+      window.removeEventListener(LITE_SETTINGS_APPLIED_EVENT, refresh);
+  }, []);
   const agentKey = useMemo(
     () =>
       [...agents]

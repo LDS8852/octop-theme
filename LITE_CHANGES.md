@@ -16,6 +16,7 @@
 | `src/lite/TitleSearchPalette.tsx` | Ctrl/Cmd+K 全局标题搜索面板（标题+专家名，键盘选择打开） |
 | `src/lite/lite.module.less` | 上述组件样式，全部走官方 `--fn-*` 变量 |
 | `src/lite/crossExpertSessions.test.ts` | 聚合/过滤纯逻辑单测 |
+| `src/lite/settingsSync.ts` / `settingsSyncBus.ts` | 设置跨浏览器同步（v1.2.0，借道 sidebar_nav）与事件总线 |
 
 ## 修改上游文件
 
@@ -124,6 +125,38 @@
   点当前专家只展开不跳转），极简布局强制打开当前专家 effect
   命中抑制时改为保持折叠（手动 toggle/点专家清除抑制）。
   最近会话点击跳转行为不变。
+
+## v1.2.0（2026-12-21，用户实测反馈）
+
+- **主题设置跨浏览器同步**：隐藏专家、配色、会话分组/归档、最近
+  会话高度、专家文件夹折叠原只存 localStorage，换浏览器逐个重设。
+  服务端 `/preferences` 无通用 KV，借道 `sidebar_nav.items`（后端
+  对 item key 无格式/长度校验，官方前端忽略未知 key）：快照
+  `{v:1, updatedAt, hiddenExperts, appearance, sessionGroups,
+  recentHeight, folderCollapsed}` JSON → UTF-8 base64url 分片
+  （每片 key ≤185 字符，`lite:sync:v1:<序号>:<总数>:<分片>`，
+  hidden:true）存入。新增 `src/lite/settingsSync.ts`（编解码/
+  收集/应用/合并/运行时）+ `settingsSyncBus.ts`（零依赖事件总线，
+  防 import 成环）；`AuthGuard` 登录后 `initSettingsSync(userId)`。
+  模型 last-write-wins：启动服务端 updatedAt 新于本地元数据
+  （`octop-lite:settings-sync-meta`）则应用到各 localStorage 键并
+  派发 applied 事件（隐藏专家 hook/ThemeContext/分组/高度/折叠
+  各自重读）；服务端无数据而本地有设置则上传初始值；本地变更
+  （writeHiddenExpertIds、writeStoredAppearance 用户键、
+  saveGroupsState、persistHeight、saveCollapsedFolders）发事件，
+  防抖 800ms 后 GET 最新偏好、保留 groups 与非 lite: 条目、替换
+  lite: 条目 PATCH，绝不 clobber 官方导航布局。内容无变化跳过
+  回写防循环；快照 >32KB 跳过上传并 warn；GET/PATCH 失败静默
+  保留本地。本地 localStorage 始终是运行时数据源。
+- **导航防护**：`sidebarNavLayout` 的 `preservedPlacements` 保留
+  `lite:` 条目；`editorFromCatalog`/`sectionsFromLayout` 对
+  「只有 lite: 条目」的 layout 按默认导航处理（否则未出现 key
+  被误判全部隐藏）；`SidebarNavCustomizer` 打开时拉最新偏好刷新
+  preserved（防 prop 滞后丢条目），重置/默认保存保留 lite: 条目。
+- **风险**：切回官方主题时，官方无上述防护，lite-only layout
+  可能让官方导航显示异常，官方自定义器重置可恢复但清掉同步
+  数据；官方若给 sidebar_nav key 加校验，同步静默失效退回本地；
+  多浏览器同时改设置为 last-write-wins，后写覆盖先写。
 
 ## v1.1.1（2026-12-18，用户实测反馈）
 

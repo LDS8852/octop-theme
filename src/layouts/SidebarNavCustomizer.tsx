@@ -5,6 +5,7 @@ import { Eye, EyeOff, GripVertical, Plus, Trash2 } from "lucide-react";
 import { message } from "../utils/antdMessage";
 import { apiErrorMessage } from "../utils/apiError";
 import { preferencesApi } from "../api/modules/preferences";
+import { isLiteSettingsKey } from "../lite/settingsSyncBus";
 import {
   builtinNavGroupLabelKey,
   type NavItem,
@@ -64,16 +65,32 @@ export default function SidebarNavCustomizer({
   const dragRef = useRef<DragPayload | null>(null);
   const wasOpen = useRef(false);
 
+  const editedRef = useRef(false);
   useEffect(() => {
     if (open && !wasOpen.current) {
+      editedRef.current = false;
       setDraft(editorFromCatalog(catalog, layout));
       setPreserved(preservedPlacements(layout, catalog));
       setCleared(false);
+      // Octop Lite: layout prop 可能滞后于设置同步回写的 lite: 条目，
+      // 打开时拉最新偏好刷新 preserved，避免保存时把 lite: 条目丢弃。
+      void preferencesApi
+        .get()
+        .then((prefs) => {
+          if (editedRef.current) return;
+          const fresh = prefs.sidebar_nav ?? null;
+          setDraft(editorFromCatalog(catalog, fresh));
+          setPreserved(preservedPlacements(fresh, catalog));
+        })
+        .catch(() => {
+          /* 拉取失败沿用 prop */
+        });
     }
     wasOpen.current = open;
   }, [open, catalog, layout]);
 
   const edit = (next: SidebarNavEditorState) => {
+    editedRef.current = true;
     setCleared(false);
     setDraft(next);
   };
@@ -104,8 +121,10 @@ export default function SidebarNavCustomizer({
   };
 
   const reset = () => {
+    editedRef.current = true;
     setDraft(editorFromCatalog(catalog, null));
-    setPreserved([]);
+    // Octop Lite: 重置导航布局不清除 lite: 设置条目
+    setPreserved((prev) => prev.filter((item) => isLiteSettingsKey(item.key)));
     setCleared(true);
   };
 
@@ -119,7 +138,14 @@ export default function SidebarNavCustomizer({
     const isDefault =
       preserved.length === 0 &&
       JSON.stringify(next) === JSON.stringify(baseline);
-    const payload = cleared || isDefault ? null : next;
+    // Octop Lite: 清除/默认布局时若有 lite: 条目，保留为 lite-only layout
+    const liteOnly = preserved.filter((item) => isLiteSettingsKey(item.key));
+    const payload =
+      cleared || isDefault
+        ? liteOnly.length > 0
+          ? { groups: [], items: liteOnly }
+          : null
+        : next;
     setSaving(true);
     try {
       await preferencesApi.patch({ sidebar_nav: payload });

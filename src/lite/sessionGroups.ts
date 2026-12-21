@@ -4,9 +4,12 @@
  * 标题/专家名一并存，分组区无需再拉接口即可渲染与跳转。
  */
 import { useEffect, useState } from "react";
+import { notifyLiteSettingsChanged } from "./settingsSyncBus";
 
 export const SESSION_GROUPS_KEY = "octop-lite:session-groups";
-const CHANGE_EVENT = "octop-lite:session-groups-change";
+export const SESSION_GROUPS_CHANGE_EVENT =
+  "octop-lite:session-groups-change";
+const CHANGE_EVENT = SESSION_GROUPS_CHANGE_EVENT;
 
 export interface SessionGroup {
   id: string;
@@ -89,6 +92,7 @@ export function saveGroupsState(state: SessionGroupsState): void {
     /* ignore */
   }
   window.dispatchEvent(new Event(CHANGE_EVENT));
+  notifyLiteSettingsChanged();
 }
 
 function update(mutator: (state: SessionGroupsState) => SessionGroupsState) {

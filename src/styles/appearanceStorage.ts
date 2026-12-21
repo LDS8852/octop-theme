@@ -7,6 +7,7 @@ import {
   normalizeHexColor,
   type ThemePalette,
 } from "./themePalettes";
+import { notifyLiteSettingsChanged } from "../lite/settingsSyncBus";
 
 export type ThemePreference = "system" | "light" | "dark";
 
@@ -155,6 +156,9 @@ export function writeStoredAppearance(
   );
   if (typeof userId !== "number") {
     localStorage.removeItem(LEGACY_PALETTE_STORAGE_KEY);
+  } else {
+    // Octop Lite: 配色变更通知跨浏览器同步回写
+    notifyLiteSettingsChanged();
   }
 }
 
