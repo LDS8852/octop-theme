@@ -4,7 +4,7 @@
 原样保留，叠加针对「专家多、会话多」的 Lite 导航增强。
 
 - 上游基线：TencentCloud/Octop `dashboard/` @ `b734aac`（v1.0.3b12）
-- 主题 id：`octop-lite-full`，版本 1.2.0，要求 Octop ≥ v1.0.3b12
+- 主题 id：`octop-lite-full`，版本 1.2.1，要求 Octop ≥ v1.0.3b12 或 v1.0.3 正式版（theme.json min_octop_version 写 1.0.3：官方版本比较把 1.0.3b12 解析为 (1,0,3,12)、1.0.3 补零为 (1,0,3,0)，写 b12 会误拦正式版）
 
 ## 与官方默认主题的差异
 
@@ -54,7 +54,7 @@ SSO）、初始化向导、邀请与分享页。
 
 ## 安装
 
-1. Octop 升到 **v1.0.3b12+**，先在默认主题确认正常。
+1. Octop 升到 **v1.0.3b12+ 或 v1.0.3 正式版**，先在默认主题确认正常。
 2. 管理员登录 → 应用设置 → 主题 → 上传 `octop-lite-full.zip`
    → 对 Octop Lite Full 点「使用」→ 刷新页面。
    **注意**：官方 v1.0.3b12 默认主题的上传有 bug（前端把 multipart
