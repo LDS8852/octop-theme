@@ -491,7 +491,7 @@ export default function MinimalAgentSessionNav({
   // Octop Lite: 侧栏记录/专家模式（默认记录：直接显示跨专家记录，不渲染专家行）
   const [liteSidebarMode, setLiteSidebarMode] = useSidebarMode();
   const liteRecordsMode =
-    liteSidebarMode === "records" && agents.length > 1 && !searching;
+    liteSidebarMode === "records" && agents.length >= 1 && !searching;
   const catalog = useExpertSessionCatalog(sortedAgents, searching);
   const visibleAgents = useMemo(() => {
     if (!searching) return sortedAgents;
@@ -891,7 +891,7 @@ export default function MinimalAgentSessionNav({
       </div>
       {/* Octop Lite: 最近会话与专家列表一体滚动（最近会话内含独立小滚动） */}
       <div className={styles.liteScrollArea}>
-      {!searching ? (
+      {liteRecordsMode ? (
         <RecentSessionsSection
           agents={agents}
           activeId={activeId}

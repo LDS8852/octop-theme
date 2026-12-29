@@ -739,7 +739,7 @@ export default function SessionList({
   // Octop Lite: 侧栏记录/专家模式（默认记录：直接显示跨专家记录，不渲染专家行）
   const [liteSidebarMode, setLiteSidebarMode] = useSidebarMode();
   const liteRecordsMode =
-    liteSidebarMode === "records" && agents.length > 1 && !searching;
+    liteSidebarMode === "records" && agents.length >= 1 && !searching;
   const fetchAllRequestedRef = useRef(false);
   useEffect(() => {
     if (!searching) {
@@ -999,7 +999,7 @@ export default function SessionList({
 
       <div className={styles.sessionItems}>
         {/* Octop Lite: 最近会话与专家列表一体滚动（最近会话内含独立小滚动） */}
-        {!searching ? (
+        {liteRecordsMode ? (
           <RecentSessionsSection
             agents={agents}
             activeId={activeId}

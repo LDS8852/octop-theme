@@ -4,7 +4,7 @@
 原样保留，叠加针对「专家多、会话多」的 Lite 导航增强。
 
 - 上游基线：TencentCloud/Octop `dashboard/` @ `b734aac`（v1.0.3b12）
-- 主题 id：`octop-lite-full`，版本 1.3.0，要求 Octop ≥ v1.0.3b12 或 v1.0.3 正式版（theme.json min_octop_version 写 1.0.3：官方版本比较把 1.0.3b12 解析为 (1,0,3,12)、1.0.3 补零为 (1,0,3,0)，写 b12 会误拦正式版）
+- 主题 id：`octop-lite-full`，版本 1.3.1，要求 Octop ≥ v1.0.3b12 或 v1.0.3 正式版（theme.json min_octop_version 写 1.0.3：官方版本比较把 1.0.3b12 解析为 (1,0,3,12)、1.0.3 补零为 (1,0,3,0)，写 b12 会误拦正式版）
 
 ## 与官方默认主题的差异
 

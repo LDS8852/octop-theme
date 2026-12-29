@@ -91,7 +91,7 @@ export default function RecentSessionsSection({
   const groupsState = useSessionGroups();
   const { entries, loading } = useCrossExpertSessions(agents, {
     limitPerAgent: 50,
-    enabled: agents.length > 1,
+    enabled: agents.length >= 1,
   });
   const [height, setHeight] = useState<number | null>(() => {
     try {
@@ -211,7 +211,7 @@ export default function RecentSessionsSection({
     [groupsState],
   );
 
-  if (agents.length <= 1) return null;
+  if (agents.length === 0) return null;
   const effectiveOpen = recordsMode || open;
 
   const toggle = () => {
