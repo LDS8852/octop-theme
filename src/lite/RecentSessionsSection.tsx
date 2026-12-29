@@ -25,6 +25,7 @@ import {
   type SessionRef,
 } from "./sessionGroups";
 import { SessionLiteMenuButton } from "./SessionLiteMenu";
+import type { SidebarMode } from "./sidebarMode";
 import {
   LITE_SETTINGS_APPLIED_EVENT,
   notifyLiteSettingsChanged,
@@ -32,7 +33,9 @@ import {
 import styles from "./lite.module.less";
 
 const OPEN_KEY = "octop-lite:recent-open";
-const SHOW_COUNT = 20;
+const SHOW_COUNT = 50;
+const SHOW_STEP = 50;
+const SHOW_MAX = 200;
 
 export function fmtTime(iso: string | null): string {
   if (!iso) return "";
@@ -51,6 +54,8 @@ interface Props {
   agents: OctopAgent[];
   activeId: string | null;
   onSelect: (sessionId: string, agentId: string) => void;
+  /** 记录模式：填满侧栏滚动区、无拖拽手柄、强制展开 */
+  mode?: SidebarMode;
 }
 
 function toRef(entry: CrossExpertSession): SessionRef {
@@ -66,7 +71,9 @@ export default function RecentSessionsSection({
   agents,
   activeId,
   onSelect,
+  mode = "experts",
 }: Props) {
+  const recordsMode = mode === "records";
   const [open, setOpen] = useState<boolean>(() => {
     try {
       return localStorage.getItem(OPEN_KEY) !== "0";
@@ -76,9 +83,14 @@ export default function RecentSessionsSection({
   });
   const [groupsOpen, setGroupsOpen] = useState(true);
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [showCount, setShowCount] = useState(SHOW_COUNT);
+  const [agentFilter, setAgentFilter] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
   const groupsState = useSessionGroups();
   const { entries, loading } = useCrossExpertSessions(agents, {
-    limitPerAgent: 30,
+    limitPerAgent: 50,
     enabled: agents.length > 1,
   });
   const [height, setHeight] = useState<number | null>(() => {
@@ -176,6 +188,17 @@ export default function RecentSessionsSection({
       ),
     [entries, groupsState],
   );
+  const filteredEntries = useMemo(
+    () =>
+      agentFilter
+        ? visibleEntries.filter((e) => e.agentId === agentFilter.id)
+        : visibleEntries,
+    [visibleEntries, agentFilter],
+  );
+  // 模式/筛选变化时回到首屏条数，避免旧的展开量带到新列表
+  useEffect(() => {
+    setShowCount(SHOW_COUNT);
+  }, [mode, agentFilter]);
   const entryById = useMemo(
     () => new Map(entries.map((e) => [e.session.id, e])),
     [entries],
@@ -189,6 +212,7 @@ export default function RecentSessionsSection({
   );
 
   if (agents.length <= 1) return null;
+  const effectiveOpen = recordsMode || open;
 
   const toggle = () => {
     setOpen((prev) => {
@@ -245,7 +269,17 @@ export default function RecentSessionsSection({
             ) : null}
           </span>
           <span className={styles.recentSubRow}>
-            <span className={styles.agentTag}>{agentName}</span>
+            <button
+              type="button"
+              className={cx(styles.agentTag, styles.agentTagBtn)}
+              title={`只看「${agentName}」的记录`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setAgentFilter({ id: agentId, name: agentName });
+              }}
+            >
+              {agentName}
+            </button>
             <span className={styles.recentMeta}>
               {fmtTime(session.updatedAt)}
             </span>
@@ -264,33 +298,72 @@ export default function RecentSessionsSection({
     <>
       <div
         ref={sectionRef}
-        className={cx(styles.recentSection, dragging && styles.recentDragging)}
+        className={cx(
+          styles.recentSection,
+          dragging && styles.recentDragging,
+          recordsMode && styles.recentRecords,
+        )}
         data-testid="lite-recent-sessions"
         style={
-          open && height != null ? { height, maxHeight: "none" } : undefined
+          !recordsMode && open && height != null
+            ? { height, maxHeight: "none" }
+            : undefined
         }
       >
         <button
           type="button"
-          className={cx(styles.recentHead, !open && styles.closed)}
+          className={cx(styles.recentHead, !effectiveOpen && styles.closed)}
           onClick={toggle}
-          aria-expanded={open}
+          aria-expanded={effectiveOpen}
         >
-          🕘 最近会话
+          🕘 {recordsMode ? "会话记录" : "最近会话"}
           <span className={styles.chev}>▾</span>
         </button>
-        {open ? (
+        {effectiveOpen && agentFilter ? (
+          <div className={styles.filterChipRow}>
+            <span className={styles.filterChip}>
+              只看「{agentFilter.name}」
+              <button
+                type="button"
+                className={styles.filterChipClear}
+                aria-label="清除专家筛选"
+                title="清除筛选，显示全部专家记录"
+                onClick={() => setAgentFilter(null)}
+              >
+                ✕
+              </button>
+            </span>
+          </div>
+        ) : null}
+        {effectiveOpen ? (
           <div className={styles.recentList}>
             {loading && entries.length === 0 ? (
               <div className={styles.recentEmpty}>加载中…</div>
-            ) : visibleEntries.length === 0 ? (
-              <div className={styles.recentEmpty}>暂无会话</div>
+            ) : filteredEntries.length === 0 ? (
+              <div className={styles.recentEmpty}>
+                {agentFilter ? "该专家暂无记录" : "暂无会话"}
+              </div>
             ) : (
-              visibleEntries.slice(0, SHOW_COUNT).map(renderRow)
+              <>
+                {filteredEntries.slice(0, showCount).map(renderRow)}
+                {filteredEntries.length > showCount &&
+                showCount < SHOW_MAX ? (
+                  <button
+                    type="button"
+                    className={styles.loadMoreBtn}
+                    onClick={() =>
+                      setShowCount((c) => Math.min(c + SHOW_STEP, SHOW_MAX))
+                    }
+                  >
+                    加载更多（已显示 {Math.min(showCount, filteredEntries.length)}
+                    /{filteredEntries.length}）
+                  </button>
+                ) : null}
+              </>
             )}
           </div>
         ) : null}
-        {open ? (
+        {!recordsMode && open ? (
           <div
             className={styles.recentGrip}
             role="separator"

@@ -31,6 +31,7 @@ function sampleSnapshot(
     },
     recentHeight: 520,
     folderCollapsed: ["agent-a", "agent-c"],
+    sidebarMode: "experts",
     ...overrides,
   };
 }
@@ -152,5 +153,29 @@ describe("shouldApplySnapshot", () => {
     expect(shouldApplySnapshot(snap, 2000)).toBe(false);
     expect(shouldApplySnapshot(snap, 3000)).toBe(false);
     expect(shouldApplySnapshot(null, 0)).toBe(false);
+  });
+});
+
+describe("settingsSync sidebarMode（v1.3.0）", () => {
+  it("带 sidebarMode 的快照往返一致", () => {
+    const snap = sampleSnapshot({ sidebarMode: "records" });
+    expect(decodeSnapshotItems(encodeSnapshotItems(snap))).toEqual(snap);
+  });
+
+  it("旧快照无 sidebarMode 字段解码兼容（undefined 不覆盖本地）", () => {
+    const snap = sampleSnapshot();
+    delete snap.sidebarMode;
+    const decoded = decodeSnapshotItems(encodeSnapshotItems(snap));
+    expect(decoded).toEqual(snap);
+    expect(decoded?.sidebarMode).toBeUndefined();
+  });
+
+  it("非法 sidebarMode 值被丢弃而非崩溃", () => {
+    const snap = sampleSnapshot({
+      sidebarMode: "bogus" as LiteSettingsSnapshot["sidebarMode"],
+    });
+    const decoded = decodeSnapshotItems(encodeSnapshotItems(snap));
+    expect(decoded?.sidebarMode).toBeUndefined();
+    expect(decoded?.hiddenExperts).toEqual(snap.hiddenExperts);
   });
 });

@@ -208,12 +208,14 @@
   margin: 0 4px;
 }
 
-/* Octop Lite: 最近会话 + 专家列表一体滚动区 */
+/* Octop Lite: 最近会话 + 专家列表一体滚动区（flex 纵列，记录模式最近会话区填满） */
 .liteScrollArea {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   padding: 0 4px 10px;
+  display: flex;
+  flex-direction: column;
 }
 
 .minimalAgentSection {

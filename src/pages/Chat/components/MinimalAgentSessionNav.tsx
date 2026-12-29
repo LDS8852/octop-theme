@@ -46,6 +46,9 @@ import {
 } from "../../../lite/SessionLiteMenu";
 import type { SessionRef } from "../../../lite/sessionGroups";
 import NewChatPicker from "../../../lite/NewChatPicker";
+import SidebarModeToggle, {
+  useSidebarMode,
+} from "../../../lite/SidebarModeToggle";
 import {
   FOLDER_COLLAPSED_KEY,
   LITE_SETTINGS_APPLIED_EVENT,
@@ -485,6 +488,10 @@ export default function MinimalAgentSessionNav({
     );
   }, [agents, filterVisible, pinnedIds, navScope, sortMode]);
   const searching = searchQuery.trim().length > 0;
+  // Octop Lite: 侧栏记录/专家模式（默认记录：直接显示跨专家记录，不渲染专家行）
+  const [liteSidebarMode, setLiteSidebarMode] = useSidebarMode();
+  const liteRecordsMode =
+    liteSidebarMode === "records" && agents.length > 1 && !searching;
   const catalog = useExpertSessionCatalog(sortedAgents, searching);
   const visibleAgents = useMemo(() => {
     if (!searching) return sortedAgents;
@@ -877,6 +884,10 @@ export default function MinimalAgentSessionNav({
       {/* Octop Lite: 运行状态中心常驻固定区，不随下方列表滚动消失 */}
       <div className={styles.liteStatusWrap}>
         <StatusCenter agents={agents} onSelect={onSelect} />
+        <SidebarModeToggle
+          mode={liteSidebarMode}
+          onChange={setLiteSidebarMode}
+        />
       </div>
       {/* Octop Lite: 最近会话与专家列表一体滚动（最近会话内含独立小滚动） */}
       <div className={styles.liteScrollArea}>
@@ -885,9 +896,10 @@ export default function MinimalAgentSessionNav({
           agents={agents}
           activeId={activeId}
           onSelect={onSelect}
+          mode={liteSidebarMode}
         />
       ) : null}
-      {visibleAgents.length === 0 &&
+      {!liteRecordsMode && visibleAgents.length === 0 &&
       (searching || loading || hiddenAgents.length === 0) ? (
         searching ? (
           <div className={styles.minimalAgentEmpty}>
@@ -902,7 +914,7 @@ export default function MinimalAgentSessionNav({
           />
         )
       ) : null}
-      {navBlocks.map((block) => {
+      {(liteRecordsMode ? [] : navBlocks).map((block) => {
         if (block.kind === "toggle") {
           return (
             <HiddenExpertsToggle

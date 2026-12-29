@@ -35,6 +35,13 @@ import {
 } from "../styles/appearanceStorage";
 import { RECENT_HEIGHT_KEY } from "./recentHeight";
 import {
+  DEFAULT_SIDEBAR_MODE,
+  SIDEBAR_MODE_KEY,
+  parseSidebarMode,
+  serializeSidebarMode,
+  type SidebarMode,
+} from "./sidebarMode";
+import {
   SESSION_GROUPS_CHANGE_EVENT,
   SESSION_GROUPS_KEY,
   loadGroupsState,
@@ -58,6 +65,8 @@ export interface LiteSettingsSnapshot {
   recentHeight: number | null;
   /** null = 从未存过折叠偏好（走默认折叠逻辑） */
   folderCollapsed: string[] | null;
+  /** 侧栏模式（v1.3.0 新增可选字段；旧快照无此字段，解码为 undefined 不覆盖本地） */
+  sidebarMode?: SidebarMode;
 }
 
 export const SETTINGS_SYNC_META_KEY = "octop-lite:settings-sync-meta";
@@ -147,6 +156,9 @@ function parseSnapshot(data: unknown): LiteSettingsSnapshot | null {
     folderCollapsed: Array.isArray(obj.folderCollapsed)
       ? stringList(obj.folderCollapsed)
       : null,
+    ...(obj.sidebarMode === "records" || obj.sidebarMode === "experts"
+      ? { sidebarMode: obj.sidebarMode }
+      : {}),
   };
 }
 
@@ -256,6 +268,13 @@ export function collectSnapshot(
     sessionGroups: loadGroupsState(),
     recentHeight,
     folderCollapsed: readFolderCollapsed(),
+    sidebarMode: (() => {
+      try {
+        return parseSidebarMode(localStorage.getItem(SIDEBAR_MODE_KEY));
+      } catch {
+        return DEFAULT_SIDEBAR_MODE;
+      }
+    })(),
   };
 }
 
@@ -271,6 +290,9 @@ export function hasLocalSettings(userId: number): boolean {
   }
   if (snap.recentHeight !== null) return true;
   if (snap.folderCollapsed !== null) return true;
+  if (snap.sidebarMode && snap.sidebarMode !== DEFAULT_SIDEBAR_MODE) {
+    return true;
+  }
   return (
     JSON.stringify(snap.appearance) !== JSON.stringify(defaultAppearance())
   );
@@ -310,6 +332,13 @@ export function applySnapshot(
       localStorage.setItem(
         FOLDER_COLLAPSED_KEY,
         JSON.stringify(snapshot.folderCollapsed),
+      );
+    }
+    // 旧快照无 sidebarMode 时不覆盖本地模式
+    if (snapshot.sidebarMode) {
+      localStorage.setItem(
+        SIDEBAR_MODE_KEY,
+        serializeSidebarMode(snapshot.sidebarMode),
       );
     }
   } catch {

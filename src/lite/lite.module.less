@@ -478,3 +478,82 @@
   background: var(--fn-color-brand-bg, rgba(13,148,136,0.18));
   color: inherit; border-radius: 2px; padding: 0 1px;
 }
+
+/* 侧栏模式切换（记录/专家）：固定区紧凑分段控件 */
+.modeToggle {
+  display: flex;
+  gap: 2px;
+  margin: 6px 0 2px;
+  padding: 2px;
+  border: 1px solid var(--fn-border, rgba(0, 0, 0, 0.08));
+  border-radius: 8px;
+  background: var(--fn-bg-container);
+}
+.modeBtn {
+  flex: 1;
+  border: 0;
+  background: none;
+  border-radius: 6px;
+  padding: 3px 0;
+  font-size: 12px;
+  color: var(--fn-text-tertiary);
+  cursor: pointer;
+}
+.modeBtn:hover { color: var(--fn-text-primary); }
+.modeActive {
+  background: var(--fn-color-brand-bg, var(--fn-bg-selected));
+  color: var(--fn-text-brand);
+  font-weight: 600;
+}
+
+/* 记录模式：最近会话区填满侧栏滚动区（专家行不渲染），无固定高度 */
+.recentRecords {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+
+/* 专家标签可点筛选 */
+.agentTagBtn {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.agentTagBtn:hover { text-decoration: underline; }
+
+.filterChipRow {
+  flex: 0 0 auto;
+  padding: 0 12px 6px;
+}
+.filterChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--fn-text-brand);
+  background: var(--fn-color-brand-bg, var(--fn-bg-selected));
+  border-radius: 999px;
+  padding: 2px 4px 2px 8px;
+}
+.filterChipClear {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+  font-size: 11px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+
+.loadMoreBtn {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--fn-text-brand);
+  text-align: center;
+}
+.loadMoreBtn:hover { background: var(--fn-bg-hover); }

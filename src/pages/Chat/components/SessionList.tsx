@@ -66,6 +66,9 @@ import {
 } from "../../../lite/SessionLiteMenu";
 import type { SessionRef } from "../../../lite/sessionGroups";
 import NewChatPicker from "../../../lite/NewChatPicker";
+import SidebarModeToggle, {
+  useSidebarMode,
+} from "../../../lite/SidebarModeToggle";
 import {
   clearSuppressAgentExpand,
   useSuppressedAgentId,
@@ -733,6 +736,10 @@ export default function SessionList({
     return sortedAgents[0]?.agent_id ?? null;
   }, [activeAgentId, sortedAgents, suppressedAgentId]);
   const searching = searchQuery.trim().length > 0;
+  // Octop Lite: 侧栏记录/专家模式（默认记录：直接显示跨专家记录，不渲染专家行）
+  const [liteSidebarMode, setLiteSidebarMode] = useSidebarMode();
+  const liteRecordsMode =
+    liteSidebarMode === "records" && agents.length > 1 && !searching;
   const fetchAllRequestedRef = useRef(false);
   useEffect(() => {
     if (!searching) {
@@ -984,6 +991,10 @@ export default function SessionList({
       {/* Octop Lite: 运行状态中心常驻固定区，不随下方列表滚动消失 */}
       <div className={styles.liteStatusWrap}>
         <StatusCenter agents={agents} onSelect={onSelect} />
+        <SidebarModeToggle
+          mode={liteSidebarMode}
+          onChange={setLiteSidebarMode}
+        />
       </div>
 
       <div className={styles.sessionItems}>
@@ -993,9 +1004,10 @@ export default function SessionList({
             agents={agents}
             activeId={activeId}
             onSelect={onSelect}
+            mode={liteSidebarMode}
           />
         ) : null}
-        {listedAgents.length === 0 &&
+        {liteRecordsMode ? null : listedAgents.length === 0 &&
         (searching || catalog.loading || hiddenAgents.length === 0) ? (
           searching || catalog.loading ? (
             <div className={styles.agentCardSessionsEmpty}>
@@ -1028,7 +1040,7 @@ export default function SessionList({
         ) : (
           listedAgents.map((agent) => renderAgentRow(agent, false))
         )}
-        {hiddenAgents.length > 0 ? (
+        {!liteRecordsMode && hiddenAgents.length > 0 ? (
           <>
             <HiddenExpertsToggle
               expanded={showingHidden}
