@@ -73,6 +73,14 @@ SSO）、初始化向导、邀请与分享页。
 回退）：改 `~/.octop/config.json` 里 `theme` 为 `"default"` 后刷新，
 或以 `OCTOP_THEME=default` 启动。
 
+## 配套移动端：OctopBot 自用版
+
+专家多时手机上找任务同样费劲。作者的另一项目
+[**OctopBot 自用版**](https://github.com/LDS8852/OctopBot)（基于官方移动端二开，非官方 fork）：
+抽屉任务跨专家平铺按时间排序、执行中/待你回复状态行内提示、新建对话先选专家并支持拼音搜索，
+Android APK 在其 [Releases](https://github.com/LDS8852/OctopBot/releases/latest) 直接下载，与官方版共存。
+Web 端用本主题、手机上用自用版，是一套组合。好用也请给它点个 Star。
+
 ## 开发与打包
 
 ```bash
