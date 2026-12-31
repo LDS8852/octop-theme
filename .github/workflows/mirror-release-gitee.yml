@@ -1,0 +1,33 @@
+name: Mirror release to Gitee
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        required: true
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Download assets and upload to Gitee
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name }}
+        run: |
+          mkdir assets && cd assets
+          gh release download "$TAG" -R LDS8852/octop-theme || true
+          cd ..
+          REL=$(curl -s -X POST https://gitee.com/api/v5/repos/LDS_8852/octop-theme/releases -d "access_token=$GITEE_TOKEN" -d "tag_name=$TAG" -d "name=$TAG" -d "body=GitHub mirror")
+          ID=$(echo "$REL" | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
+          if [ -z "$ID" ]; then
+            ID=$(curl -s "https://gitee.com/api/v5/repos/LDS_8852/octop-theme/releases/tags/$TAG?access_token=$GITEE_TOKEN" | python3 -c "import sys,json; print(json.load(sys.stdin).get('id',''))")
+          fi
+          echo "gitee release id=$ID"
+          for f in assets/*; do
+            [ -f "$f" ] || continue
+            curl -s -X POST "https://gitee.com/api/v5/repos/LDS_8852/octop-theme/releases/$ID/attach_files" -F "access_token=$GITEE_TOKEN" -F "file=@$f" | head -c 200; echo
+          done
