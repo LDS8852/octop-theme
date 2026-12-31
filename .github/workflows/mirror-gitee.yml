@@ -1,0 +1,19 @@
+name: Mirror to Gitee
+on:
+  push:
+    branches: ['**']
+    tags: ['**']
+  workflow_dispatch:
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Push mirror to Gitee
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+        run: |
+          git push --force "https://oauth2:${GITEE_TOKEN}@gitee.com/LDS_8852/octop-theme.git" --all
+          git push --force "https://oauth2:${GITEE_TOKEN}@gitee.com/LDS_8852/octop-theme.git" --tags
