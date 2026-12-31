@@ -1,19 +1,21 @@
 name: Mirror to Gitee
 on:
   push:
-    branches: ['**']
-    tags: ['**']
+    branches: ['master']
   workflow_dispatch:
 jobs:
   mirror:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Push mirror to Gitee
+      - name: Push snapshot to Gitee
         env:
           GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
         run: |
-          git push --force "https://oauth2:${GITEE_TOKEN}@gitee.com/LDS_8852/octop-theme.git" --all
-          git push --force "https://oauth2:${GITEE_TOKEN}@gitee.com/LDS_8852/octop-theme.git" --tags
+          rm -rf releases
+          git config user.name "mirror"
+          git config user.email "mirror@localhost"
+          git checkout --orphan gitee-snapshot
+          git add -A
+          git commit -m "mirror snapshot from GitHub ${GITHUB_SHA}"
+          git push --force "https://oauth2:${GITEE_TOKEN}@gitee.com/LDS_8852/octop-theme.git" gitee-snapshot:master
